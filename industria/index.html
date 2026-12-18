@@ -25,7 +25,7 @@
   
 <script type="application/ld+json" id="dualform-structured-data">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dualform.com.pa/#organization","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"LocalBusiness","@id":"https://dualform.com.pa/#localbusiness","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"WebSite","@id":"https://dualform.com.pa/#website","name":"Dualform","url":"https://dualform.com.pa/","publisher":{"@id":"https://dualform.com.pa/#organization"}},{"@type":"BreadcrumbList","@id":"https://dualform.com.pa/industria/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://dualform.com.pa/"},{"@type":"ListItem","position":2,"name":"Industria","item":"https://dualform.com.pa/industria/"}]}]}</script>
   <link rel="stylesheet" href="../dualform-refinement.css?v=1">
-  <link rel="stylesheet" href="../dualform-showcase.css?v=1">
+  <link rel="stylesheet" href="../dualform-showcase.css?v=2">
 </head>
 <body class="df-refined df-inside df-view-industria">
 <script src="../dualform-header.js?v=8" defer></script>
@@ -35,7 +35,7 @@
   <div class="df-container">
     <div class="df-hero-inner">
       <span class="df-eyebrow">Sectores industriales</span>
-      <h1>Soluciones para ingeniería y fabricación</h1>
+      <h1>Soluciones para ingeniería <span>y fabricación</span></h1>
       <p>Apoyamos a empresas que necesitan desarrollar, validar o fabricar piezas para procesos industriales, productos y mantenimiento.</p>
       <div class="df-hero-buttons">
         <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
@@ -43,14 +43,19 @@
       </div>
     </div>
     <div class="df-assembly" data-assembly="drive">
-      <img src="/Resources-Img-Vid/showcase/part-drive.webp" alt="Conjunto de engranajes y anillos" width="960" height="720" fetchpriority="high">
+      <img src="/Resources-Img-Vid/showcase/part-drive.webp?v=2" alt="Transmisión mecánica con dos engranajes de distinto diámetro" width="960" height="720" fetchpriority="high">
       <canvas aria-hidden="true" width="960" height="720"></canvas>
-      <button type="button" class="df-explode" aria-pressed="false" hidden>
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-          <path d="m2 7 10-5 10 5-10 5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+      <button type="button" class="df-explode" data-open="Accionar los engranajes" data-close="Restablecer posición" hidden>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 5.5v13L19 12Z" fill="currentColor"/>
+          <path d="M3 5v6h6M3.6 10a8.5 8.5 0 1 1 1.3 7"/>
         </svg>
-        Vista despiezada
+        <span>Accionar los engranajes</span>
       </button>
+      <button class="df-part" type="button" aria-label="Rueda dentada" aria-expanded="false" aria-controls="df-detail-0" hidden><span aria-hidden="true"></span></button>
+      <div class="df-part-note" id="df-detail-0" hidden><strong>Rueda dentada</strong> La rueda de mayor diámetro gira más despacio porque tiene más dientes.</div>
+      <button class="df-part" type="button" aria-label="Piñón" aria-expanded="false" aria-controls="df-detail-1" hidden><span aria-hidden="true"></span></button>
+      <div class="df-part-note" id="df-detail-1" hidden><strong>Piñón</strong> El engranaje pequeño gira en sentido contrario a la rueda con la que engrana.</div>
     </div>
   </div>
 </section>
@@ -126,6 +131,6 @@
 </div>
 
 <footer id="df-footer"></footer>
-<script src="../dualform-studio.js?v=1" defer></script>
+<script src="../dualform-studio.js?v=2" defer></script>
 </body>
 </html>
