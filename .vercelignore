@@ -1,0 +1,5 @@
+# Local maintenance tools and retired third-party loaders.
+clean-footer.ps1
+update-cache.ps1
+analytics888a.js
+termly_loader.js

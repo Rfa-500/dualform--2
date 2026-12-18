@@ -1,6 +1,31 @@
 (function () {
   'use strict';
 
+  // Capturing also covers lazy images and replacements after switching materials.
+  document.addEventListener('error', function (event) {
+    var img = event.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    if (img.matches('.df-mat-photo')) {
+      var media = img.closest('.df-mat-img');
+      if (!media) return;
+      media.classList.remove('df-mat-img--photo');
+      var fallback = document.createElement('div');
+      fallback.className = 'df-mat-placeholder';
+      var label = document.createElement('span');
+      label.textContent = 'Imagen próximamente';
+      fallback.appendChild(label);
+      img.replaceWith(fallback);
+    } else if (img.matches('.df-serv-real-img')) {
+      img.style.display = 'none';
+      var icon = img.parentElement.querySelector('.df-serv-card-icon');
+      if (icon) icon.style.display = 'flex';
+    } else if (img.matches('.df-logo-img') && img.closest('.df-logo-card')) {
+      img.closest('.df-logo-card').style.display = 'none';
+    } else if (img.matches('.df-sector-icon img, .df-tf-img img')) {
+      img.style.display = 'none';
+    }
+  }, true);
+
   function animateVisible(track, callback) {
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var visible = false;
@@ -117,7 +142,7 @@
 
     var cardsHTML = SECTOR_CARDS.map(function(s) {
       return '<div class="df-sector-card" role="listitem">'
-        + '<div class="df-sector-icon df-sector-icon--img"><img src="Resources-Img-Vid/Vectores/' + s.img + '" alt="' + s.name + '" onerror="this.style.display=\'none\'"></div>'
+        + '<div class="df-sector-icon df-sector-icon--img"><img src="Resources-Img-Vid/Vectores/' + s.img + '" alt="' + s.name + '"></div>'
         + '<div class="df-sector-name">' + s.name + '</div>'
         + '</div>';
     }).join('');
@@ -200,7 +225,6 @@
       if (s.img) {
         imgContent =
           '<img src="' + s.img + '" alt="' + s.title + '" class="df-serv-real-img" loading="lazy" decoding="async"'
-          + ' onerror="this.style.display=\'none\';this.parentNode.querySelector(\'.df-serv-card-icon\').style.display=\'flex\'"'
           + '>'
           + '<div class="df-serv-img-overlay"></div>'
           + '<span class="df-serv-num">' + num + '</span>'
@@ -377,7 +401,7 @@
     var cardsHTML = cards.map(function(c) {
       var advList = c.adv.map(function(a){ return '<li>'+a+'</li>'; }).join('');
       return '<div class="df-tf-card">'
-        +'<div class="df-tf-img"><img src="'+c.img+'" alt="'+c.title+'" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"><div class="df-tf-img-overlay"></div></div>'
+        +'<div class="df-tf-img"><img src="'+c.img+'" alt="'+c.title+'" loading="lazy" decoding="async"><div class="df-tf-img-overlay"></div></div>'
         +'<div class="df-tf-body"><h3>'+c.title+'</h3><p>'+c.desc+'</p>'
         +'<ul class="df-tf-advantages">'+advList+'</ul>'
         +'<a class="df-tf-btn" href="'+c.href+'">Ver tecnología '+svgIcon(ICON.arrow)+'</a>'
@@ -533,7 +557,7 @@
     var adv = (d.adv || []).map(function(a) { return '<li>' + a + '</li>'; }).join('');
     var apps = (d.apps || []).map(function(a) { return '<li>' + a + '</li>'; }).join('');
     var imgHtml = d.img
-      ? '<img class="df-mat-photo" src="' + d.img + '" alt="' + d.title + '" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove(\'df-mat-img--photo\');this.outerHTML=\'<div class=&quot;df-mat-placeholder&quot;><span>Imagen próximamente</span></div>\'">'
+      ? '<img class="df-mat-photo" src="' + d.img + '" alt="' + d.title + '" loading="lazy" decoding="async">'
       : '<div class="df-mat-placeholder"><span>Imagen próximamente</span></div>';
     var imgClass = 'df-mat-img' + (d.img ? ' df-mat-img--photo' : '');
 
@@ -569,7 +593,7 @@
       var style = 'cursor:pointer;';
       if (l.dark) style += 'background:linear-gradient(135deg,#050505 0%,#171717 100%);border-color:rgba(255,255,255,0.12);';
       return '<a class="df-logo-card' + (l.dark ? ' df-logo-card--dark' : '') + '" href="' + l.href + '" target="_blank" rel="noopener noreferrer" aria-label="' + l.name + '" style="' + style + '">'
-        + "<img class=\"df-logo-img\" src=\"" + l.src + "\" alt=\"" + l.name + "\" loading=\"lazy\" decoding=\"async\" onerror=\"this.closest('.df-logo-card').style.display='none'\">"
+        + "<img class=\"df-logo-img\" src=\"" + l.src + "\" alt=\"" + l.name + "\" loading=\"lazy\" decoding=\"async\">"
         + '</a>';
     }
     var logosHTML = LOGOS.concat(LOGOS).map(logoCard).join('');
