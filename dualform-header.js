@@ -301,13 +301,13 @@
   /* ── Main init ─────────────────────────────────────────── */
   function init() {
     // Inject CSS link if not already present
-    if (!document.getElementById('df-header-css')) {
+    if (!document.querySelector('link[rel="stylesheet"][href*="dualform-header.css"]')) {
       var pfx     = getSiteRoot();
 
       var link    = document.createElement('link');
       link.id     = 'df-header-css';
       link.rel    = 'stylesheet';
-      link.href   = pfx + 'dualform-header.css?v=6';
+      link.href   = pfx + 'dualform-header.css?v=7';
       document.head.insertBefore(link, document.head.firstChild);
     }
 
@@ -332,6 +332,19 @@
     // Events
     initMobileAccordion(drawer);
     initHamburger(header, drawer);
+
+    // A single reflection travels over the glass without moving any link targets.
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    var lightFrame, pointerX;
+    header.addEventListener('pointermove', function(event) {
+      if (!finePointer.matches) return;
+      pointerX = event.clientX;
+      if (lightFrame) return;
+      lightFrame = requestAnimationFrame(function() {
+        lightFrame = 0;
+        header.style.setProperty('--df-light-x', (pointerX - header.getBoundingClientRect().left) + 'px');
+      });
+    });
 
     // Keyboard: ESC closes drawer
     document.addEventListener('keydown', function (e) {
