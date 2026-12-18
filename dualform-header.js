@@ -21,7 +21,7 @@
     h.innerHTML = '\
 <div class="df-inner">\
   <a class="df-logo" href="' + root + '" id="df-logo-link" title="Dualform">\
-    <img src="' + root + 'Resources-Img-Vid/Dualform_logo_background_removed.png"\
+    <img src="' + root + 'Resources-Img-Vid/home/dualform-logo-background-removed.webp"\
          alt="Dualform"\
          class="df-logo-img"\
          draggable="false"\
