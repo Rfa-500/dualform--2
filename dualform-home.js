@@ -13,90 +13,135 @@
     var controls = stage.querySelector('.df-machine-controls');
     var points = Array.from(stage.querySelectorAll('.df-machine-point'));
     var detail = document.getElementById('df-machine-detail');
-    var pinned = null;
-    var focusedPart = null;
-    var frameId = 0;
-    var latestX = 0;
-    var latestY = 0;
     var descriptions = {
       clamp: ['Unidad de cierre', 'La zona donde se aloja el molde.'],
       control: ['Panel de control', 'La interfaz de operación de la máquina.'],
       injection: ['Unidad de inyección', 'El conjunto que alimenta el molde.']
     };
-    // Keep the original image as the fallback until every articulated layer can render.
-    var layerImages = Array.from(stage.querySelectorAll('.df-machine-rig img'));
+
+    // A complete, usable still remains if an optional layer cannot be decoded.
     var texture = new Image();
     texture.src = stage.querySelector('.df-machine-panel image').getAttribute('href');
-    layerImages.push(texture);
-    Promise.all(layerImages.map(function (img) { return img.decode(); })).then(function () {
+    var layers = Array.from(stage.querySelectorAll('.df-machine-rig img')).concat(texture);
+    Promise.all(layers.map(function (img) { return img.decode(); })).then(function () {
       stage.classList.add('df-parts-ready');
       controls.hidden = false;
-    }).catch(function () { /* Static, complete machine remains usable if a layer fails. */ });
+    }).catch(function () { /* Keep the static fallback. */ });
 
-    function show(part) {
-      if (!part) {
-        object.removeAttribute('data-active-part');
-        detail.hidden = true;
-      } else {
+    var hovered = null;
+    var selected = null;
+    var focused = null;
+    var active = null;
+
+    function updatePart() {
+      var part = hovered || focused || selected;
+      if (part === active) return;
+      active = part;
+      if (part) {
         object.dataset.activePart = part;
         detail.querySelector('.df-machine-detail-label').textContent = descriptions[part][0];
         detail.querySelector('.df-machine-detail-text').textContent = descriptions[part][1];
-        detail.hidden = false;
+      } else {
+        object.removeAttribute('data-active-part');
       }
+      detail.hidden = !part;
       points.forEach(function (button) {
         button.setAttribute('aria-expanded', String(button.dataset.part === part));
-        button.setAttribute('aria-pressed', String(button.dataset.part === part));
       });
     }
+
+    function closeParts() {
+      hovered = focused = selected = null;
+      updatePart();
+    }
+
+    // Hit areas stay fixed while the mechanism moves behind them.
     points.forEach(function (button) {
+      var part = button.dataset.part;
       button.addEventListener('pointerenter', function (event) {
-        if (event.pointerType !== 'touch') show(button.dataset.part);
+        if (event.pointerType === 'touch') return;
+        hovered = part;
+        updatePart();
       });
       button.addEventListener('pointerleave', function () {
-        show(pinned || focusedPart);
+        hovered = null;
+        updatePart();
       });
+      button.addEventListener('pointercancel', closeParts);
       button.addEventListener('focus', function () {
-        focusedPart = button.matches(':focus-visible') ? button.dataset.part : null;
-        show(button.dataset.part);
+        if (!button.matches(':focus-visible')) return;
+        hovered = selected = null;
+        focused = part;
+        updatePart();
       });
-      button.addEventListener('blur', function () { focusedPart = null; show(pinned); });
+      button.addEventListener('blur', function () {
+        focused = null;
+        if (selected === part) selected = null;
+        updatePart();
+      });
       button.addEventListener('click', function () {
-        pinned = pinned === button.dataset.part ? null : button.dataset.part;
-        if (!pinned) focusedPart = null;
-        show(pinned);
+        // Mouse preview closes on leave. A tap or keyboard activation toggles it.
+        if (hovered === part) return;
+        selected = selected === part ? null : part;
+        focused = null;
+        updatePart();
       });
     });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') { pinned = null; focusedPart = null; show(null); }
+      if (event.key === 'Escape') closeParts();
     });
     document.addEventListener('pointerdown', function (event) {
-      if (!stage.contains(event.target)) { pinned = null; focusedPart = null; show(null); }
+      if (!controls.contains(event.target)) closeParts();
     });
 
-    function resetMotion() {
+    // Follow the whole banner. Damping is time-based and the frame loop sleeps at rest.
+    var frameId = 0;
+    var lastTime = 0;
+    var x = 0, y = 0, targetX = 0, targetY = 0;
+    function paint() {
+      object.style.setProperty('--machine-rx', (-y * 3).toFixed(2) + 'deg');
+      object.style.setProperty('--machine-ry', (x * 6).toFixed(2) + 'deg');
+      object.style.setProperty('--shadow-x', (-x * 12).toFixed(1) + 'px');
+      object.style.setProperty('--reflection-x', (x * 32).toFixed(2) + '%');
+    }
+    function follow(now) {
+      var elapsed = lastTime ? Math.min(64, now - lastTime) : 16;
+      var ease = 1 - Math.exp(-elapsed / 115);
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
+      if (Math.max(Math.abs(targetX - x), Math.abs(targetY - y)) < .002) {
+        x = targetX;
+        y = targetY;
+        lastTime = frameId = 0;
+      } else {
+        lastTime = now;
+        frameId = requestAnimationFrame(follow);
+      }
+      paint();
+    }
+    function aim(nextX, nextY) {
+      targetX = nextX;
+      targetY = nextY;
+      if (!frameId && (x !== nextX || y !== nextY)) frameId = requestAnimationFrame(follow);
+    }
+    function reset() {
       cancelAnimationFrame(frameId);
-      frameId = 0;
-      ['--machine-rx','--machine-ry','--shadow-x','--shadow-scale','--machine-light-angle'].forEach(function (name) { object.style.removeProperty(name); });
+      frameId = lastTime = x = y = targetX = targetY = 0;
+      paint();
+      closeParts();
     }
-    function renderMotion() {
-      object.style.setProperty('--machine-rx', (-latestY * 1.8).toFixed(2) + 'deg');
-      object.style.setProperty('--machine-ry', (latestX * 2.8).toFixed(2) + 'deg');
-      object.style.setProperty('--shadow-x', (-latestX * 7).toFixed(2) + 'px');
-      object.style.setProperty('--shadow-scale', (1 - Math.abs(latestX) * .035).toFixed(3));
-      object.style.setProperty('--machine-light-angle', (100 + latestX * 25).toFixed(1) + 'deg');
-      frameId = 0;
-    }
-    stage.addEventListener('pointermove', function (event) {
+    hero.addEventListener('pointermove', function (event) {
       if (motion.matches || !pointer.matches || event.pointerType === 'touch') return;
-      var bounds = stage.getBoundingClientRect();
-      latestX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - .5) * 2));
-      latestY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - .5) * 2));
-      if (!frameId) frameId = requestAnimationFrame(renderMotion);
+      var box = hero.getBoundingClientRect();
+      aim(2 * (event.clientX - box.left) / box.width - 1,
+          2 * (event.clientY - box.top) / box.height - 1);
     }, { passive: true });
-    stage.addEventListener('pointerleave', resetMotion);
-    motion.addEventListener('change', resetMotion);
-    pointer.addEventListener('change', resetMotion);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) resetMotion(); });
+    hero.addEventListener('pointerleave', function () { aim(0, 0); });
+    hero.addEventListener('pointercancel', reset);
+    motion.addEventListener('change', reset);
+    pointer.addEventListener('change', reset);
+    window.addEventListener('blur', reset);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) reset(); });
   }
 
   // Reveal only at entry: content never starts hidden or depends on the observer.
