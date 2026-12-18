@@ -588,77 +588,91 @@
       { name: 'JMJ Toldos y Persianas', src: '/Resources-Img-Vid/home/jmjlogo.webp', href: 'https://www.toldosjmj.com/' }
     ];
 
-    // Double for continuous infinite-loop scrolling with the four real logos.
-    function logoCard(l) {
-      var style = 'cursor:pointer;';
-      if (l.dark) style += 'background:linear-gradient(135deg,#050505 0%,#171717 100%);border-color:rgba(255,255,255,0.12);';
-      return '<a class="df-logo-card' + (l.dark ? ' df-logo-card--dark' : '') + '" href="' + l.href + '" target="_blank" rel="noopener noreferrer" aria-label="' + l.name + '" style="' + style + '">'
-        + "<img class=\"df-logo-img\" src=\"" + l.src + "\" alt=\"" + l.name + "\" loading=\"lazy\" decoding=\"async\">"
-        + '</a>';
+    // One set spans at least the viewport. Its identical twin fills the other side of the seam.
+    function logoSet(copy) {
+      return '<div class="df-logo-set"' + (copy ? ' aria-hidden="true"' : '') + '>' +
+        LOGOS.map(function(l) {
+          return '<a class="df-logo-card' + (l.dark ? ' df-logo-card--dark' : '') + '" href="' + l.href +
+            '" target="_blank" rel="noopener noreferrer"' + (copy ? ' tabindex="-1"' : '') + '>' +
+            '<img class="df-logo-img" src="' + l.src + '" alt="' + l.name + '" loading="lazy" decoding="async" draggable="false"></a>';
+        }).join('') + '</div>';
     }
-    var logosHTML = LOGOS.concat(LOGOS).map(logoCard).join('');
 
-    var sec = document.createElement('div');
+    var sec = document.createElement('section');
     sec.id = 'df-nuestras-tech';
+    sec.setAttribute('aria-labelledby', 'df-clientes-title');
     sec.innerHTML =
       '<div class="df-clientes-inner">'
       + '<div class="df-clientes-header">'
       + '<span class="df-clientes-eyebrow">Clientes y proyectos</span>'
-      + '<h2>Empresas y proyectos que <span>confían en Dualform</span></h2>'
+      + '<h2 id="df-clientes-title">Empresas y proyectos que <span>confían en Dualform</span></h2>'
       + '</div>'
+      + '<div class="df-clientes-band">'
+      + '<button type="button" class="df-logo-toggle" aria-controls="df-logos-track" aria-label="Pausar carrusel de clientes">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/><path d="M7 4l13 8-13 8z"/></svg></button>'
       + '<div class="df-logos-track-wrap">'
-      + '<div class="df-logos-track" id="df-logos-track">' + logosHTML + '</div>'
-      + '</div>'
-      + '</div>';
+      + '<div class="df-logos-track" id="df-logos-track">' + logoSet(false) + logoSet(true) + '</div>'
+      + '</div></div></div>';
 
     if (anchor) anchor.insertAdjacentElement('afterend', sec);
     else document.body.appendChild(sec);
 
-    // Auto-scroll logos continuously; pause only while hovering a logo/card.
-    setTimeout(function() {
-      var track = document.getElementById('df-logos-track');
-      if (!track) return;
-      var isPaused = false;
-      var isTouching = false;
-      var touchTimer;
-      track.addEventListener('touchstart', function() { clearTimeout(touchTimer); isTouching = true; velocity = 0; }, { passive: true });
-      function finishTouch() { touchTimer = setTimeout(function() { isTouching = false; lastTime = null; }, 1200); }
-      track.addEventListener('touchend', finishTouch, { passive: true });
-      track.addEventListener('touchcancel', finishTouch, { passive: true });
-      var lastTime = null;
-      var speed = 36; // pixels per second
-      var velocity = 0;
-      var position = track.scrollLeft;
-      var rendered = position;
-      var loopWidth = 0;
-      function measureLoop() {
-        loopWidth = track.children[LOGOS.length].offsetLeft - track.children[0].offsetLeft;
+    var track = sec.querySelector('.df-logos-track');
+    var toggle = sec.querySelector('.df-logo-toggle');
+    toggle.addEventListener('click', function() {
+      var paused = sec.classList.toggle('df-logo-paused');
+      toggle.setAttribute('aria-label', (paused ? 'Reanudar' : 'Pausar') + ' carrusel de clientes');
+    });
+
+    // Seek the CSS animation itself, so swiping and resuming never fight a scroll offset.
+    function loop() {
+      return track.getAnimations && track.getAnimations()[0];
+    }
+    track.addEventListener('focusin', function(event) {
+      var animation = loop();
+      if (!animation || !event.target.matches(':focus-visible')) return;
+      var card = event.target.getBoundingClientRect();
+      var viewport = track.parentElement.getBoundingClientRect();
+      if (card.left < viewport.left || card.right > viewport.right) {
+        animation.currentTime = animation.effect.getTiming().duration *
+          event.target.offsetLeft / track.offsetWidth;
       }
-      measureLoop();
-      window.addEventListener('resize', measureLoop);
+    });
+    var swipe;
+    track.addEventListener('touchstart', function(e) {
+      var animation = loop();
+      if (!animation || e.touches.length !== 1) return;
+      track.classList.add('df-swiping');
+      swipe = { x: e.touches[0].clientX, start: animation.currentTime, animation: animation };
+    }, { passive: true });
+    track.addEventListener('touchmove', function(e) {
+      if (!swipe || e.touches.length !== 1) return;
+      var duration = swipe.animation.effect.getTiming().duration;
+      var delta = (swipe.x - e.touches[0].clientX) / track.offsetWidth;
+      swipe.animation.currentTime = ((swipe.start + delta * duration) % duration + duration) % duration;
+    }, { passive: true });
+    function finishSwipe() {
+      swipe = null;
+      track.classList.remove('df-swiping');
+    }
+    track.addEventListener('touchend', finishSwipe);
+    track.addEventListener('touchcancel', finishSwipe);
+  }
 
-      track.querySelectorAll('.df-logo-card').forEach(function(card) {
-        card.addEventListener('mouseenter', function() { isPaused = true; });
-        card.addEventListener('mouseleave', function() { isPaused = false; lastTime = null; });
-      });
-
-      function scrollLogos(timestamp) {
-        if (lastTime === null) lastTime = timestamp;
-        var delta = Math.min(timestamp - lastTime, 32);
-        lastTime = timestamp;
-
-        // Keep fractional position: scrollLeft rounds, so incremental writes jitter.
-        if (Math.abs(track.scrollLeft - rendered) > 1) position = track.scrollLeft;
-        var target = isPaused || isTouching ? 0 : speed;
-        velocity += (target - velocity) * (1 - Math.exp(-delta / 110));
-        if (Math.abs(target - velocity) < .1) velocity = target;
-        position += velocity * delta / 1000;
-        if (loopWidth && position >= loopWidth) position -= loopWidth;
-        track.scrollLeft = position;
-        rendered = track.scrollLeft;
+  // Stacked contours follow the three layers of the Dualform mark.
+  function quoteLayers() {
+    var lines = '';
+    for (var i = 0; i < 3; i++) {
+      var edges = '';
+      for (var j = 0; j < 9; j++) {
+        edges += '<path transform="translate(0 ' + (j * 5) + ')" opacity="' + (1 - j / 11) +
+          '" d="M6 99L175 193Q185 199 195 193L364 99"/>';
       }
-      animateVisible(track, scrollLogos);
-    }, 700);
+      lines += '<g transform="translate(0 ' + (i * 76) + ')">' +
+        '<path d="M6 99L175 5Q185 -1 195 5L364 99M75 99L185 38L295 99L185 160Z"/>' +
+        edges + '</g>';
+    }
+    return '<svg class="df-quote-layers" viewBox="0 0 370 390" aria-hidden="true" fill="none" stroke="currentColor">' + lines + '</svg>';
   }
 
   /* ─────────────────────────────────────────────────────────
@@ -668,33 +682,32 @@
     if (document.getElementById('df-cta-contact')) return;
     var anchor = document.getElementById('df-nuestras-tech');
 
-    var ctaHref = getSiteRoot() + 'contacto/';
+    var root = getSiteRoot();
+    var ctaHref = root + 'contacto/';
 
     var sec = document.createElement('div');
     sec.id = 'df-cta-contact';
     sec.innerHTML =
-      '<div class="df-cta-inner">'
+      quoteLayers() + '<div class="df-cta-inner">'
         +'<div class="df-cta-text">'
           +'<span class="df-cta-eyebrow">Cotizaci\u00f3n sin costo</span>'
           +'<h2>\u00bfTienes una pieza o proyecto en mente?</h2>'
           +'<p>Podemos ayudarte a convertir una idea, plano o muestra f\u00edsica en una pieza fabricada mediante impresi\u00f3n 3D o inyecci\u00f3n pl\u00e1stica.</p>'
-          // Feature chips
           +'<div class="df-cta-chips">'
-            +'<span>Impresi\u00f3n 3D</span>'
-            +'<span>Inyecci\u00f3n de pl\u00e1stico</span>'
-            +'<span>Dise\u00f1o CAD</span>'
-            +'<span>Prototipado r\u00e1pido</span>'
+            +'<a href="'+root+'impresion-3d/">Impresión 3D</a>'
+            +'<a href="'+root+'inyeccion-de-plastico/">Inyección de plástico</a>'
+            +'<a href="'+root+'servicios/#diseno-cad">Diseño CAD</a>'
+            +'<a href="'+root+'servicios/#prototipado-rapido">Prototipado rápido</a>'
           +'</div>'
         +'</div>'
         +'<div class="df-cta-action">'
-          // Decorative stat cards
           +'<div class="df-cta-stats">'
             +'<div class="df-cta-stat"><span class="df-cta-stat-num">24h</span><span class="df-cta-stat-lbl">Tiempo de respuesta</span></div>'
             +'<div class="df-cta-stat"><span class="df-cta-stat-num">100%</span><span class="df-cta-stat-lbl">Cotizaci\u00f3n gratuita</span></div>'
           +'</div>'
           +'<a class="df-cta-btn" href="'+ctaHref+'">'
             +'<span>Solicitar cotizaci\u00f3n</span>'
-            +svgIcon(ICON.arrow)
+            +'<span class="df-quote-arrow" aria-hidden="true">'+svgIcon(ICON.arrow)+'</span>'
           +'</a>'
           +'<p class="df-cta-note">Sin compromiso \u00b7 Respuesta en menos de 24 horas</p>'
         +'</div>'
