@@ -602,3 +602,56 @@
   .df-home #df-home-hero a.df-hero-cta:is(:hover,:focus-visible),
   .df-home #df-home-hero a.df-hero-cta:is(:hover,:focus-visible) svg { transform: none; }
 }
+
+/* The camera moves inside the warehouse while the interactive targets stay put. */
+@media (min-width:1101px) {
+  .df-home .df-machine-object::before {
+    content: "";
+    position: absolute;
+    inset: 91% 0 auto;
+    height: 53%;
+    background: url("/Resources-Img-Vid/home/machine-640.webp") center/100% 100% no-repeat;
+    transform: translateY(-10%) scaleY(-1) skewY(-2deg);
+    filter: blur(4px);
+    opacity: .19;
+    mask-image: linear-gradient(to top,#000 8%,transparent 46%);
+    pointer-events: none;
+  }
+}
+@keyframes df-warehouse-arrive {
+  from { transform: scale(1.105); }
+}
+@keyframes df-show-point {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes df-point-ripple {
+  from { transform: scale(.9); opacity: .92; }
+  to { transform: scale(2.05); opacity: 0; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .df-home #df-home-hero .df-hero-bg-img {
+    transform: translate3d(var(--bay-x,0px),var(--bay-y,0px),0) scale(1.035);
+    animation: df-warehouse-arrive 1.65s cubic-bezier(.18,.68,.24,1);
+  }
+  .df-home #df-home-hero :is(.df-hero-kicker,#df-hero-title-injected h1,.df-hero-summary,.WhitePaperCta_wrapper__3qC_Y) {
+    animation: df-home-reveal .74s cubic-bezier(.19,.73,.22,1) backwards;
+    animation-delay: var(--intro,0ms);
+  }
+  .df-home #df-hero-title-injected h1 { --intro: 55ms; }
+  .df-home .df-hero-summary { --intro: 110ms; }
+  .df-home .WhitePaperCta_wrapper__3qC_Y { --intro: 165ms; }
+  .df-home .df-machine-point--clamp { --sequence: .25s; }
+  .df-home .df-machine-point--control { --sequence: .4s; }
+  .df-home .df-machine-point--injection { --sequence: .55s; }
+  .df-home .df-machine-point span { animation: df-show-point .4s ease-out var(--sequence) backwards; }
+  .df-home .df-machine-point::before {
+    content: "";
+    position: absolute;
+    width: 24px; height: 24px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: df-point-ripple .95s ease-out calc(.32s + var(--sequence)) both;
+  }
+}

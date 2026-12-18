@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" fill="none">
+  <defs>
+    <linearGradient id="line" x1="0" x2="1"><stop stop-color="#fc8343" stop-opacity="0"/><stop offset=".48" stop-color="#fd914b" stop-opacity=".88"/><stop offset="1" stop-color="#ffa578" stop-opacity=".05"/></linearGradient>
+    <path id="v" stroke="url(#line)" d="M14 110 192 210Q200 215 208 210L386 110"/>
+    <g id="layer">
+      <path stroke="url(#line)" d="M14 110 192 10Q200 5 208 10L386 110M87 110 200 47 313 110 200 173Z"/>
+      <use href="#v"/><use href="#v" y="6" opacity=".92"/><use href="#v" y="12" opacity=".82"/>
+      <use href="#v" y="18" opacity=".72"/><use href="#v" y="24" opacity=".62"/><use href="#v" y="30" opacity=".52"/>
+      <use href="#v" y="36" opacity=".42"/><use href="#v" y="42" opacity=".32"/>
+    </g>
+  </defs>
+  <use href="#layer"/><use href="#layer" y="80"/><use href="#layer" y="160"/>
+</svg>

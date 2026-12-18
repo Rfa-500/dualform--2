@@ -22,15 +22,16 @@
 <link rel="stylesheet" href="../dualform-header.css?v=7">
   <link rel="stylesheet" href="../dualform-overrides.css?v=10">
 
-  <link rel="stylesheet" href="../dualform-pages.css?v=10">
+  <link rel="stylesheet" href="../dualform-pages.css?v=11">
 
   <link rel="icon" type="image/png" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
 <script type="application/ld+json" id="dualform-structured-data">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dualform.com.pa/#organization","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"LocalBusiness","@id":"https://dualform.com.pa/#localbusiness","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"WebSite","@id":"https://dualform.com.pa/#website","name":"Dualform","url":"https://dualform.com.pa/","publisher":{"@id":"https://dualform.com.pa/#organization"}},{"@type":"BreadcrumbList","@id":"https://dualform.com.pa/impresion-3d/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://dualform.com.pa/"},{"@type":"ListItem","position":2,"name":"Impresión 3D","item":"https://dualform.com.pa/impresion-3d/"}]}]}</script>
 <link rel="stylesheet" href="../dualform-refinement.css?v=1">
+  <link rel="stylesheet" href="../dualform-showcase.css?v=1">
 </head>
-<body class="df-refined">
-<script src="../dualform-header.js?v=7" defer></script>
-<script src="../dualform-page-common.js?v=10" defer></script>
+<body class="df-refined df-inside df-view-impresion-3d">
+<script src="../dualform-header.js?v=8" defer></script>
+<script src="../dualform-page-common.js?v=11" defer></script>
 
 
 <!-- ═══════════════ HERO ═══════════════ -->
@@ -51,6 +52,16 @@
         </a>
       </div>
     </div>
+    <div class="df-assembly" data-assembly="print">
+      <img src="/Resources-Img-Vid/showcase/part-print.webp" alt="Engranaje helicoidal con sus casquillos" width="960" height="720" fetchpriority="high">
+      <canvas aria-hidden="true" width="960" height="720"></canvas>
+      <button type="button" class="df-explode" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="m2 7 10-5 10 5-10 5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>
+        </svg>
+        Vista despiezada
+      </button>
+    </div>
   </div>
 </section>
 
@@ -69,7 +80,7 @@
       <div class="df-card">
         <div class="df-card-media">
           <div class="df-card-image df-card-image--capability">
-            <img src="/Resources-Img-Vid/New images web Last images/Impresión FDM.png" alt="Impresión FDM" loading="lazy" decoding="async">
+            <img src="/Resources-Img-Vid/New images web Last images/Impresión FDM.png" srcset="/Resources-Img-Vid/showcase/impresion-fdm-560.webp 560w, /Resources-Img-Vid/showcase/impresion-fdm-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Impresión FDM" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="df-card-body">
@@ -83,7 +94,7 @@
       <div class="df-card">
         <div class="df-card-media">
           <div class="df-card-image df-card-image--capability">
-            <img src="/Resources-Img-Vid/New images web Last images/Diseño 3D  Diseño CAD 3D.png" alt="Diseño 3D" loading="lazy" decoding="async">
+            <img src="/Resources-Img-Vid/New images web Last images/Diseño 3D  Diseño CAD 3D.png" srcset="/Resources-Img-Vid/showcase/diseno-3d-560.webp 560w, /Resources-Img-Vid/showcase/diseno-3d-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Diseño 3D" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="df-card-body">
@@ -97,7 +108,7 @@
       <div class="df-card">
         <div class="df-card-media">
           <div class="df-card-image df-card-image--capability">
-            <img src="/Resources-Img-Vid/New images web Last images/Materiales especializados.png" alt="Materiales especializados" loading="lazy" decoding="async">
+            <img src="/Resources-Img-Vid/New images web Last images/Materiales especializados.png" srcset="/Resources-Img-Vid/showcase/materiales-especializados-560.webp 560w, /Resources-Img-Vid/showcase/materiales-especializados-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Materiales especializados" loading="lazy" decoding="async">
           </div>
         </div>
         <div class="df-card-body">
@@ -137,6 +148,7 @@
 <!-- ═══════════════ FOOTER ═══════════════ -->
 <footer id="df-footer"></footer>
 
-<script src="../impresion-3d/materiales.js?v=1" defer></script>
+<script src="../impresion-3d/materiales.js?v=2" defer></script>
+<script src="../dualform-studio.js?v=1" defer></script>
 </body>
 </html>

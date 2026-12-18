@@ -9,6 +9,7 @@
   var hero = document.getElementById('df-home-hero');
 
   if (stage && hero) {
+    var warehouse = hero.querySelector('.df-hero-bg-img');
     var object = stage.querySelector('.df-machine-object');
     var controls = stage.querySelector('.df-machine-controls');
     var points = Array.from(stage.querySelectorAll('.df-machine-point'));
@@ -99,14 +100,18 @@
     var lastTime = 0;
     var x = 0, y = 0, targetX = 0, targetY = 0;
     function paint() {
+      if (warehouse) {
+        warehouse.style.setProperty('--bay-x', (-x * 10).toFixed(1) + 'px');
+        warehouse.style.setProperty('--bay-y', (-y * 5).toFixed(1) + 'px');
+      }
       object.style.setProperty('--machine-rx', (-y * 3).toFixed(2) + 'deg');
       object.style.setProperty('--machine-ry', (x * 6).toFixed(2) + 'deg');
       object.style.setProperty('--shadow-x', (-x * 12).toFixed(1) + 'px');
       object.style.setProperty('--reflection-x', (x * 32).toFixed(2) + '%');
     }
     function follow(now) {
-      var elapsed = lastTime ? Math.min(64, now - lastTime) : 16;
-      var ease = 1 - Math.exp(-elapsed / 115);
+      var elapsed = lastTime ? Math.max(0, now - lastTime) : 16;
+      var ease = 1 - Math.exp(-elapsed / 100);
       x += (targetX - x) * ease;
       y += (targetY - y) * ease;
       if (Math.max(Math.abs(targetX - x), Math.abs(targetY - y)) < .002) {
@@ -142,6 +147,18 @@
     pointer.addEventListener('change', reset);
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', function () { if (document.hidden) reset(); });
+  }
+
+  // Prepare the whole loop as it approaches. A horizontal swipe can reach
+  // duplicate slides before a mobile browser's lazy loading threshold.
+  var band = document.getElementById('df-logos-track');
+  if (band && 'IntersectionObserver' in window) {
+    var preload = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      preload.disconnect();
+      band.querySelectorAll('img').forEach(function (logo) { logo.loading = 'eager'; });
+    }, {rootMargin: '650px 0px'});
+    preload.observe(band.parentElement);
   }
 
   // Reveal only at entry: content never starts hidden or depends on the observer.
