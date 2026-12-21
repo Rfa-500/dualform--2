@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es-PA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f9fa">
+<meta name="robots" content="noindex,nofollow">
+<title>Dualform | Impresión 3D e inyección de plástico</title>
+<link rel="icon" href="assets/dualform-logo-background-removed.webp">
+<link rel="preload" href="assets/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="dualform-header.css">
+<link rel="stylesheet" href="refined.css">
+<link rel="stylesheet" href="showroom.css">
+<script defer src="header.js"></script>
+<script defer src="geometry.js"></script>
+<script defer src="press.js"></script>
+<script defer src="fdm.js"></script>
+<script defer src="cpu.js"></script>
+<script defer src="studio.js"></script>
+<script defer src="tour.js"></script>
+</head>
+<body class="df-refined df-home">
+<main id="inicio">
+  <div class="pin">
+    <picture class="warehouse" aria-hidden="true"><source media="(max-width:760px)" srcset="assets/warehouse-960.webp"><img src="assets/warehouse-1672.webp" alt="" fetchpriority="high"></picture>
+    <div class="wash"></div>
+    <div class="exhibit">
+      <div class="words">
+        <section class="story active" id="intro">
+          <p class="overline">Manufactura avanzada</p>
+          <h1>Manufactura 3D<br>e inyección plástica<span>para empresas</span></h1>
+          <p class="summary">Soluciones de manufactura aditiva e inyección para cada etapa de tu proyecto.</p>
+          <div class="actions">
+            <a class="main-cta" href="https://dualform.com.pa/servicios/">Explorar servicios</a>
+            <a class="quote" href="https://dualform.com.pa/contacto/">Solicitar cotización</a>
+          </div>
+        </section>
+        <section class="story" id="inyeccion" inert aria-hidden="true">
+          <p class="overline">Haitian Mars</p>
+          <h2>Inyección de plástico<span>para producción en serie</span></h2>
+          <p class="summary">El plástico fundido llena un molde y se enfría antes de extraer la pieza. El mismo molde permite repetir la forma en cada ciclo.</p>
+          <div class="actions">
+            <a class="main-cta" href="https://dualform.com.pa/inyeccion-de-plastico/">Ver proceso</a>
+            <a class="quote" href="https://dualform.com.pa/contacto/">Solicitar cotización</a>
+          </div>
+        </section>
+        <section class="story" id="impresion" inert aria-hidden="true">
+          <p class="overline">Bambu Lab P1S</p>
+          <h2>Impresión 3D FDM<span>capa por capa</span></h2>
+          <p class="summary">La boquilla deposita filamento fundido siguiendo el diseño digital. Así puedes probar el ajuste de una pieza y modificarla sin fabricar un molde.</p>
+          <div class="actions">
+            <a class="main-cta" href="https://dualform.com.pa/impresion-3d/">Ver impresión 3D</a>
+            <a class="quote" href="https://dualform.com.pa/contacto/">Solicitar cotización</a>
+          </div>
+        </section>
+        <section class="story" id="sectores" inert aria-hidden="true">
+          <p class="overline">Aplicaciones</p>
+          <h2>Sectores de<span>aplicación</span></h2>
+          <p class="summary">De la primera prueba al lote de producción, el proceso depende del uso de la pieza, el material y la cantidad que necesitas.</p>
+          <div class="actions">
+            <a class="main-cta" href="https://dualform.com.pa/aplicaciones/">Ver aplicaciones</a>
+            <a class="quote" href="https://dualform.com.pa/contacto/">Solicitar cotización</a>
+          </div>
+        </section>
+      </div>
+      <div class="studio" aria-label="Máquinas de Dualform" role="group">
+        <div class="model press"><canvas class="ground" aria-hidden="true"></canvas><canvas class="product" role="img" aria-label="Modelo 3D de la inyectora Haitian Mars"></canvas></div>
+        <div class="model fdm"><canvas class="ground" aria-hidden="true"></canvas><canvas class="product" role="img" aria-label="Modelo 3D de la impresora Bambu Lab P1S"></canvas></div>
+        <div class="callouts"></div>
+        <div class="note" id="part-info" role="status" hidden><strong></strong><span></span></div>
+      </div>
+    </div>
+    <ul class="sectors" aria-label="Sectores de aplicación" aria-hidden="true" inert>
+      <li><img src="assets/Ingeniería.png" alt="">Ingeniería</li>
+      <li><img src="assets/Prototipado.png" alt="">Prototipado</li>
+      <li><img src="assets/Piezas funcionales.png" alt="">Piezas funcionales</li>
+      <li><img src="assets/Fabricación.png" alt="">Fabricación</li>
+      <li><img src="assets/Moldes.png" alt="">Moldes</li>
+      <li><img src="assets/Desarrollo de producto.png" alt="">Desarrollo de producto</li>
+      <li><img src="assets/Production.png" alt="">Producción</li>
+    </ul>
+    <nav class="rail" aria-label="Etapas del recorrido">
+      <div class="guide" aria-hidden="true"><svg viewBox="0 0 24 32" width="20" height="28" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="1" width="19" height="29" rx="9.5"/><path d="M12 8v5" stroke="var(--orange)" stroke-width="2.4" stroke-linecap="round"/></svg><span>Desplázate para explorar</span></div>
+      <div class="steps">
+        <button aria-controls="intro" aria-current="step" type="button">Inicio</button>
+        <button aria-controls="inyeccion" type="button"><span>Inyección</span><span class="long"> de plástico</span></button>
+        <button aria-controls="impresion" type="button">Impresión 3D<span class="long"> FDM</span></button>
+        <button aria-controls="sectores" type="button">Sectores<span class="long"> de aplicación</span></button>
+      </div>
+      <div class="switch">
+        <button type="button" aria-label="Etapa anterior" disabled><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button type="button" aria-label="Etapa siguiente"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      </div>
+    </nav>
+  </div>
+</main>
+</body>
+</html>
