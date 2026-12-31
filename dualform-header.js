@@ -10,258 +10,166 @@
     if (cleanSrc && cleanSrc.indexOf('/') !== -1) return cleanSrc.slice(0, cleanSrc.lastIndexOf('/') + 1);
     return './';
   }
-  /* ── Build the header HTML ─────────────────────────────── */
+  // Use the same destinations in the desktop dropdowns and the phone drawer.
+  var sections = [
+    ['impresion', 'Impresión 3D', 'impresion-3d/', [
+      ['Impresión FDM', '#fdm'], ['Diseño 3D', '#diseno-3d'],
+      ['Materiales para impresión', 'materiales/'], ['Software relacionado', 'software/']
+    ]],
+    ['inyeccion', 'Inyección de Plástico', 'inyeccion-de-plastico/', [
+      ['Inyección de alto volumen', '#alto-volumen'], ['Inyección de bajo volumen', '#bajo-volumen']
+    ]],
+    ['aplicaciones', 'Aplicaciones', 'aplicaciones/', [
+      ['Creación rápida de prototipos', '#prototipos'], ['Fabricación de piezas de uso final', '#uso-final']
+    ]],
+    ['industria', 'Industria', 'industria/', [
+      ['Ingeniería', '#ingenieria'], ['Fabricación', '#fabricacion']
+    ]],
+    ['servicios', 'Servicios', 'servicios/', [
+      ['Prototipado rápido', '#prototipado-rapido'], ['Fabricación de piezas funcionales', '#piezas-funcionales'],
+      ['Asesoría técnica', '#asesoria-tecnica'], ['Solicitar cotización', 'contacto/']
+    ]],
+    ['contacto', 'Contacto', 'contacto/']
+  ];
+  var chevron = '<svg class="df-chevron" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
+
+  function navigation(root, mobile) {
+    return sections.map(function (section, idx) {
+      var id = section[0], label = section[1], path = section[2], children = section[3];
+      var current = location.pathname.replace(/\/(?:index\.html)?$/, '') + '/' === '/' + path;
+      var target = (mobile ? 'df-mob-sub-' : 'df-nav-sub-') + idx;
+      var itemClass = mobile ? 'df-mob-item' : 'df-nav-item';
+      var link = '<a class="' + (mobile ? 'df-mob-link' : 'df-nav-link') + '" href="' + root + path + '"' +
+        (current ? ' aria-current="page"' : '') + (mobile ? '' : ' id="nav-' + id + '"') + '>' + label + '</a>';
+      var toggle = '', panel = '';
+      if (children) {
+        toggle = '<button type="button" class="' + (mobile ? 'df-mob-trigger' : 'df-nav-toggle') +
+          '" aria-expanded="false" aria-label="Opciones de ' + label + '" aria-controls="' + target + '">' + chevron + '</button>';
+        var links = children.map(function (child, n) {
+          var url = child[1][0] === '#' ? path + child[1] : child[1];
+          var divider = !mobile && ((idx === 0 && n === 2) || (idx === 4 && n === 3));
+          return (divider ? '<div class="df-drop-divider"></div>' : '') +
+            '<a href="' + root + url + '">' + child[0] + '</a>';
+        }).join('');
+        panel = '<div id="' + target + '" class="' + (mobile ? 'df-mob-sub' : 'df-dropdown') + '" inert>' +
+          (mobile ? '<div>' + links + '</div>' : links) + '</div>';
+      }
+      return '<li class="' + itemClass + '">' + link + toggle + panel + '</li>';
+    }).join('');
+  }
+
   function buildHeader() {
     var h = document.createElement('header');
     h.id = 'df-header';
-    h.setAttribute('role', 'banner');
-
     var root = getSiteRoot();
-
-    h.innerHTML = '\
-<div class="df-inner">\
-  <a class="df-logo" href="' + root + '" id="df-logo-link" title="Dualform">\
-    <img src="' + root + 'Resources-Img-Vid/home/dualform-logo-background-removed.webp"\
-         alt="Dualform"\
-         class="df-logo-img"\
-         draggable="false"\
-    />\
-    <span class="df-logo-brand-text">Dualform</span>\
-  </a>\
-\
-  <nav aria-label="Menú principal">\
-    <ul class="df-nav" id="df-main-nav">\
-\
-      <!-- 1. Impresión 3D -->\
-      <li class="df-nav-item">\
-        <a class="df-nav-link" href="' + root + 'impresion-3d/" id="nav-impresion">\
-          Impresión 3D\
-          <svg class="df-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>\
-        </a>\
-        <div class="df-dropdown" role="menu">\
-          <a href="' + root + 'impresion-3d/" role="menuitem">Impresión FDM</a>\
-          <a href="' + root + 'impresion-3d/" role="menuitem">Diseño 3D</a>\
-          <div class="df-drop-divider"></div>\
-          <a href="' + root + 'materiales/" role="menuitem">Materiales para impresión</a>\
-          <a href="' + root + 'software/" role="menuitem">Software relacionado</a>\
-        </div>\
-      </li>\
-\
-      <!-- 2. Inyección de Plástico -->\
-      <li class="df-nav-item">\
-        <a class="df-nav-link" href="' + root + 'inyeccion-de-plastico/" id="nav-inyeccion">\
-          Inyección de Plástico\
-          <svg class="df-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>\
-        </a>\
-        <div class="df-dropdown" role="menu">\
-          <a href="' + root + 'inyeccion-de-plastico/" role="menuitem">Inyección de alto volumen</a>\
-          <a href="' + root + 'inyeccion-de-plastico/" role="menuitem">Inyección de bajo volumen</a>\
-        </div>\
-      </li>\
-\
-      <!-- 3. Aplicaciones -->\
-      <li class="df-nav-item">\
-        <a class="df-nav-link" href="' + root + 'aplicaciones/" id="nav-aplicaciones">\
-          Aplicaciones\
-          <svg class="df-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>\
-        </a>\
-        <div class="df-dropdown" role="menu">\
-          <a href="' + root + 'aplicaciones/" role="menuitem">Creación rápida de prototipos</a>\
-          <a href="' + root + 'aplicaciones/" role="menuitem">Fabricación de piezas de uso final</a>\
-        </div>\
-      </li>\
-\
-      <!-- 4. Industria -->\
-      <li class="df-nav-item">\
-        <a class="df-nav-link" href="' + root + 'industria/" id="nav-industria">\
-          Industria\
-          <svg class="df-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>\
-        </a>\
-        <div class="df-dropdown" role="menu">\
-          <a href="' + root + 'industria/" role="menuitem">Ingeniería</a>\
-          <a href="' + root + 'industria/" role="menuitem">Fabricación</a>\
-        </div>\
-      </li>\
-\
-      <!-- 5. Servicios -->\
-      <li class="df-nav-item">\
-        <a class="df-nav-link" href="' + root + 'servicios/" id="nav-servicios">\
-          Servicios\
-          <svg class="df-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>\
-        </a>\
-        <div class="df-dropdown" role="menu">\
-          <a href="' + root + 'servicios/" role="menuitem">Prototipado rápido</a>\
-          <a href="' + root + 'servicios/" role="menuitem">Fabricación de piezas funcionales</a>\
-          <a href="' + root + 'servicios/" role="menuitem">Asesoría técnica</a>\
-          <div class="df-drop-divider"></div>\
-          <a href="' + root + 'contacto/" role="menuitem">Solicitar cotización</a>\
-        </div>\
-      </li>\
-\
-      <!-- 6. Contacto -->\
-      <li class="df-nav-item df-nav-direct">\
-        <a class="df-nav-link" href="' + root + 'contacto/" id="nav-contacto">Contacto</a>\
-      </li>\
-\
-    </ul>\
-  </nav>\
-\
-  <div class="df-cta">\
-    <a class="df-cta-btn" href="' + root + 'contacto/" id="df-cta-main">\
-      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.5 1.23 2 2 0 012.48 1h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 8.91a16 16 0 006.16 6.16l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>\
-      Solicitar cotización\
-    </a>\
-  </div>\
-\
-  <button class="df-hamburger" id="df-hamburger-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="df-mobile-drawer">\
-    <svg class="df-menu-icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>\
-    <svg class="df-close-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>\
-  </button>\
-</div>';
-
+    h.innerHTML = '<div class="df-inner">' +
+      '<a class="df-logo" href="' + root + '" id="df-logo-link" aria-label="Dualform, inicio">' +
+        '<img src="' + root + 'Resources-Img-Vid/home/dualform-logo-background-removed.webp" alt="" class="df-logo-img" width="591" height="665" draggable="false">' +
+        '<span class="df-logo-brand-text">Dualform</span>' +
+      '</a>' +
+      '<nav aria-label="Menú principal"><ul class="df-nav" id="df-main-nav">' + navigation(root, false) + '</ul></nav>' +
+      '<div class="df-cta"><a class="df-cta-btn" href="' + root + 'contacto/" id="df-cta-main">' +
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.5 1.23 2 2 0 012.48 1h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 8.91a16 16 0 006.16 6.16l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>' +
+        'Solicitar cotización</a></div>' +
+      '<button type="button" class="df-hamburger" id="df-hamburger-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="df-mobile-drawer">' +
+        '<span aria-hidden="true"></span></button></div>';
     return { header: h, root: root };
   }
 
-  /* ── Build mobile drawer ───────────────────────────────── */
   function buildDrawer(root) {
-    var d = document.createElement('div');
+    var d = document.createElement('nav');
     d.id = 'df-mobile-drawer';
-    d.setAttribute('role', 'dialog');
-    d.setAttribute('aria-modal', 'false');
     d.setAttribute('aria-label', 'Menú de navegación');
-
-    var items = [
-      {
-        label: 'Impresión 3D',
-        href: root + 'impresion-3d/',
-        sub: [
-          { label: 'Impresión FDM', href: root + 'impresion-3d/' },
-          { label: 'Diseño 3D', href: root + 'impresion-3d/' },
-          { label: 'Materiales para impresión', href: root + 'materiales/' },
-          { label: 'Software relacionado', href: root + 'software/' }
-        ]
-      },
-      {
-        label: 'Inyección de Plástico',
-        href: root + 'inyeccion-de-plastico/',
-        sub: [
-          { label: 'Inyección de alto volumen', href: root + 'inyeccion-de-plastico/' },
-          { label: 'Inyección de bajo volumen', href: root + 'inyeccion-de-plastico/' }
-        ]
-      },
-      {
-        label: 'Aplicaciones',
-        href: root + 'aplicaciones/',
-        sub: [
-          { label: 'Creación rápida de prototipos', href: root + 'aplicaciones/' },
-          { label: 'Fabricación de piezas de uso final', href: root + 'aplicaciones/' }
-        ]
-      },
-      {
-        label: 'Industria',
-        href: root + 'industria/',
-        sub: [
-          { label: 'Ingeniería', href: root + 'industria/' },
-          { label: 'Fabricación', href: root + 'industria/' }
-        ]
-      },
-      {
-        label: 'Servicios',
-        href: root + 'servicios/',
-        sub: [
-          { label: 'Prototipado rápido', href: root + 'servicios/' },
-          { label: 'Fabricación de piezas funcionales', href: root + 'servicios/' },
-          { label: 'Asesoría técnica', href: root + 'servicios/' },
-          { label: 'Solicitar cotización', href: root + 'contacto/' }
-        ]
-      },
-      {
-        label: 'Contacto',
-        href: root + 'contacto/',
-        sub: null
-      }
-    ];
-
-    var html = '';
-
-    items.forEach(function (item, idx) {
-      if (item.sub) {
-        html += '<div class="df-mob-item" id="df-mob-item-' + idx + '">';
-        html += '<button class="df-mob-trigger" aria-expanded="false" aria-controls="df-mob-sub-' + idx + '">';
-        html += item.label;
-        html += '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
-        html += '</button>';
-        html += '<div class="df-mob-sub" id="df-mob-sub-' + idx + '" role="menu">';
-        item.sub.forEach(function (s) {
-          html += '<a href="' + s.href + '" role="menuitem">' + s.label + '</a>';
-        });
-        html += '</div></div>';
-      } else {
-        html += '<div class="df-mob-item df-mob-direct">';
-        html += '<a href="' + item.href + '">' + item.label + '</a>';
-        html += '</div>';
-      }
-    });
-
-    html += '<div class="df-mob-cta"><a href="' + root + 'contacto/">Solicitar cotización</a></div>';
-
-    d.innerHTML = html;
+    d.setAttribute('inert', '');
+    d.innerHTML = '<ul>' + navigation(root, true) + '</ul>' +
+      '<div class="df-mob-cta"><a href="' + root + 'contacto/">Solicitar cotización</a></div>';
     return d;
   }
 
-  /* ── Wire up mobile accordion ──────────────────────────── */
-  function initMobileAccordion(drawer) {
-    var triggers = drawer.querySelectorAll('.df-mob-trigger');
-    triggers.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var item = btn.closest('.df-mob-item');
-        var isOpen = item.classList.contains('df-mob-open');
-
-        // Close all
-        drawer.querySelectorAll('.df-mob-item.df-mob-open').forEach(function (el) {
-          el.classList.remove('df-mob-open');
-          el.querySelector('.df-mob-trigger').setAttribute('aria-expanded', 'false');
-        });
-
-        // Toggle clicked
-        if (!isOpen) {
-          item.classList.add('df-mob-open');
-          btn.setAttribute('aria-expanded', 'true');
+  function initMenus(header, drawer) {
+    var burger = header.querySelector('.df-hamburger');
+    var wide = window.matchMedia('(min-width: 1200px)');
+    var open = null, timer = 0, pinned = false;
+    function expand(button, state) {
+      button.setAttribute('aria-expanded', String(state));
+      button.nextElementSibling.toggleAttribute('inert', !state);
+      button.parentElement.classList.toggle('df-nav-open', state);
+    }
+    function choose(button, pin) {
+      clearTimeout(timer);
+      if (open && open !== button) expand(open, false);
+      if (button && open !== button) expand(button, true);
+      open = button;
+      pinned = !!pin;
+    }
+    function showDrawer(state) {
+      choose(null);
+      drawer.toggleAttribute('inert', !state);
+      drawer.classList.toggle('df-drawer-open', state);
+      header.classList.toggle('df-mobile-open', state);
+      burger.setAttribute('aria-expanded', String(state));
+      burger.setAttribute('aria-label', state ? 'Cerrar menú' : 'Abrir menú');
+      document.documentElement.classList.toggle('df-nav-lock', state);
+      if (state) drawer.scrollTop = 0;
+    }
+    burger.addEventListener('click', function () {
+      showDrawer(!drawer.classList.contains('df-drawer-open'));
+    });
+    drawer.addEventListener('click', function (e) {
+      var button = e.target.closest('.df-mob-trigger');
+      if (button) choose(open === button ? null : button, true);
+      else if (e.target.closest('a')) showDrawer(false);
+    });
+    header.querySelectorAll('.df-nav-toggle').forEach(function (button) {
+      var item = button.parentElement;
+      item.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch' || (open && open.nextElementSibling.contains(document.activeElement))) return;
+        if (open === button) clearTimeout(timer);
+        else choose(button);
+      });
+      item.addEventListener('pointerleave', function () {
+        if (open === button && !pinned && !item.contains(document.activeElement)) {
+          timer = setTimeout(function () { choose(null); }, 160);
         }
       });
+      button.addEventListener('click', function () {
+        choose(open === button && pinned ? null : button, true);
+      });
+      item.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        choose(button, true);
+        var links = Array.from(button.nextElementSibling.querySelectorAll('a'));
+        var index = links.indexOf(e.target);
+        var next = e.key === 'ArrowDown' ? index + 1 : (index > 0 ? index - 1 : links.length - 1);
+        links[next % links.length].focus();
+      });
     });
-  }
-
-  /* ── Wire up hamburger toggle ──────────────────────────── */
-  function initHamburger(headerEl, drawer) {
-    var btn = headerEl.querySelector('#df-hamburger-btn');
-    if (!btn) return;
-
-    btn.addEventListener('click', function () {
-      var isOpen = drawer.classList.contains('df-drawer-open');
-
-      if (isOpen) {
-        drawer.classList.remove('df-drawer-open');
-        headerEl.classList.remove('df-mobile-open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      } else {
-        drawer.classList.add('df-drawer-open');
-        headerEl.classList.add('df-mobile-open');
-        btn.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
+    header.addEventListener('click', function (e) {
+      if (e.target.closest('a')) choose(null);
+    });
+    function dismiss(e) {
+      if (drawer.classList.contains('df-drawer-open')) {
+        if (!drawer.contains(e.target) && !burger.contains(e.target)) showDrawer(false);
+      } else if (open && !open.parentElement.contains(e.target)) choose(null);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (drawer.classList.contains('df-drawer-open')) {
+        showDrawer(false);
+        burger.focus();
+      } else if (open) {
+        if (open.parentElement.contains(document.activeElement)) open.focus();
+        choose(null);
       }
     });
-
-    // Close on outside click
-    document.addEventListener('click', function (e) {
-      if (!headerEl.contains(e.target) && !drawer.contains(e.target)) {
-        drawer.classList.remove('df-drawer-open');
-        headerEl.classList.remove('df-mobile-open');
-        btn.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    });
+    // A rotating tablet or a return via browser history must never leave scrolling locked.
+    function reset() { showDrawer(false); }
+    if (wide.addEventListener) wide.addEventListener('change', reset);
+    else wide.addListener(reset);
+    window.addEventListener('pagehide', reset);
   }
 
   /* ── Basic external-link hardening ─────────────────────── */
@@ -275,31 +183,9 @@
     });
   }
 
-  /* ── Hide old Formlabs header ──────────────────────────── */
-  function hideOldHeader() {
-    /* The original Formlabs nav has class "Header_header__WTZds" and the
-       drawer has class "Drawer_drawer__rBp_q". We hide both without deleting
-       so the page layout doesn't break unexpectedly. */
-    var selectors = [
-      'nav.global-styles--header',
-      '.Drawer_backdrop__C2jT4',
-      '.Drawer_drawer__rBp_q',
-      '[class*="Header_header"]',
-      '[class*="SiteSwitcher_switcher"]'
-    ];
-
-    selectors.forEach(function (sel) {
-      try {
-        document.querySelectorAll(sel).forEach(function (el) {
-          el.style.setProperty('display', 'none', 'important');
-          el.setAttribute('aria-hidden', 'true');
-        });
-      } catch (e) { /* selector might not exist */ }
-    });
-  }
-
   /* ── Main init ─────────────────────────────────────────── */
   function init() {
+    if (document.getElementById('df-header')) return;
     // Inject CSS link if not already present
     if (!document.querySelector('link[rel="stylesheet"][href*="dualform-header.css"]')) {
       var pfx     = getSiteRoot();
@@ -307,7 +193,7 @@
       var link    = document.createElement('link');
       link.id     = 'df-header-css';
       link.rel    = 'stylesheet';
-      link.href   = pfx + 'dualform-header.css?v=7';
+      link.href   = pfx + 'dualform-header.css?v=8';
       document.head.insertBefore(link, document.head.firstChild);
     }
 
@@ -320,18 +206,16 @@
     body.insertBefore(drawer, body.firstChild);
     body.insertBefore(header, body.firstChild);
 
+    var skip = body.querySelector('.df-skip');
+    if (skip) body.insertBefore(skip, header);
     // Offset body
     body.classList.add('df-header-active');
 
-    // Hide old Formlabs navbar
-    hideOldHeader();
 
     // Harden any legacy/new tabs without changing URLs or layout
     hardenExternalLinks();
 
-    // Events
-    initMobileAccordion(drawer);
-    initHamburger(header, drawer);
+    initMenus(header, drawer);
 
     // A single reflection travels over the glass without moving any link targets.
     var finePointer = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
@@ -346,23 +230,12 @@
       });
     });
 
-    // Keyboard: ESC closes drawer
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        drawer.classList.remove('df-drawer-open');
-        header.classList.remove('df-mobile-open');
-        var btn2 = header.querySelector('#df-hamburger-btn');
-        if (btn2) btn2.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    });
   }
 
   // Run after DOM is ready
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();
   }
-
 })();

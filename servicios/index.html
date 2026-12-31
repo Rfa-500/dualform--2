@@ -19,28 +19,31 @@
   <link rel="canonical" href="https://dualform.com.pa/servicios/">
   <link rel="icon" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
   <link rel="apple-touch-icon" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
-<link rel="stylesheet" href="../dualform-header.css?v=7">
-  <link rel="stylesheet" href="../dualform-overrides.css?v=10">
+<link rel="stylesheet" href="../dualform-header.css?v=8">
+  <link rel="preload" href="/Resources-Img-Vid/home/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../dualform-pages.css?v=11">
   
   <link rel="icon" type="image/png" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
 <script type="application/ld+json" id="dualform-structured-data">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dualform.com.pa/#organization","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"LocalBusiness","@id":"https://dualform.com.pa/#localbusiness","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"WebSite","@id":"https://dualform.com.pa/#website","name":"Dualform","url":"https://dualform.com.pa/","publisher":{"@id":"https://dualform.com.pa/#organization"}},{"@type":"BreadcrumbList","@id":"https://dualform.com.pa/servicios/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://dualform.com.pa/"},{"@type":"ListItem","position":2,"name":"Servicios","item":"https://dualform.com.pa/servicios/"}]}]}</script>
   <link rel="stylesheet" href="../dualform-refinement.css?v=1">
-  <link rel="stylesheet" href="../dualform-showcase.css?v=2">
+  <link rel="stylesheet" href="../dualform-showcase.css?v=3">
+  <link rel="stylesheet" href="../dualform-motion.css?v=1">
+  <script src="../dualform-motion.js?v=1" defer></script>
 </head>
 <body class="df-refined df-inside df-view-servicios">
-<script src="../dualform-header.js?v=8" defer></script>
-<script src="../dualform-page-common.js?v=11" defer></script>
+<script src="../dualform-header.js?v=9" defer></script>
+<script src="../dualform-page-common.js?v=12" defer></script>
 
-<section class="df-hero">
+<a class="df-skip" href="#main">Saltar al contenido</a>
+<section id="main" class="df-hero">
   <div class="df-container">
     <div class="df-hero-inner">
       <span class="df-eyebrow">Lo que ofrecemos</span>
       <h1>Servicios de manufactura <span>avanzada</span></h1>
       <p>Desde el diseño inicial hasta la fabricación final, ofrecemos apoyo técnico completo para convertir ideas en piezas reales con los procesos y materiales correctos.</p>
       <div class="df-hero-buttons">
-        <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
-        <a href="../impresion-3d/index.html" class="df-btn df-btn-ghost">Ver impresión 3D</a>
+        <a href="/contacto/" class="df-btn df-btn-primary">Solicitar cotización</a>
+        <a href="/impresion-3d/" class="df-btn df-btn-ghost">Ver impresión 3D</a>
       </div>
     </div>
     <div class="df-assembly" data-assembly="coupling">
@@ -71,7 +74,7 @@
 
     <div class="df-services-grid">
 
-      <div class="df-service-card">
+      <div class="df-service-card" id="impresion-fdm">
         <div class="df-card-image df-card-image--service">
           <img src="/Resources-Img-Vid/New images web Last images/Impresión FDM.png" srcset="/Resources-Img-Vid/showcase/impresion-fdm-560.webp 560w, /Resources-Img-Vid/showcase/impresion-fdm-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Impresión 3D FDM" loading="lazy" decoding="async">
         </div>
@@ -79,7 +82,7 @@
           <span class="df-card-tag">FDM</span>
           <h3>Impresión 3D FDM</h3>
           <p>Fabricación por deposición fundida para prototipos, piezas funcionales y componentes personalizados. Múltiples materiales y acabados disponibles.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=fdm#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
@@ -91,7 +94,7 @@
           <span class="df-card-tag">CAD / DFM</span>
           <h3>Diseño y modelado 3D</h3>
           <p>Modelado, ajuste y preparación de geometrías para fabricación. Convertimos planos, bocetos o muestras físicas en archivos listos para producción.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=cad#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
@@ -103,11 +106,11 @@
           <span class="df-card-tag">Prototipado</span>
           <h3>Prototipado rápido</h3>
           <p>Del archivo al prototipo físico en horas. Ciclos rápidos de validación para iterar el diseño antes de comprometerte con producción final.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=prototipado#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
-      <div class="df-service-card">
+      <div class="df-service-card" id="piezas-funcionales">
         <div class="df-card-image df-card-image--service">
           <img src="/Resources-Img-Vid/New images web Last images/Piezas de uso final  Fabricación de piezas de uso final.png" srcset="/Resources-Img-Vid/showcase/piezas-de-uso-final-560.webp 560w, /Resources-Img-Vid/showcase/piezas-de-uso-final-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Fabricación de piezas de uso final" loading="lazy" decoding="async">
         </div>
@@ -115,11 +118,11 @@
           <span class="df-card-tag">Uso final</span>
           <h3>Fabricación de piezas funcionales</h3>
           <p>Piezas terminadas con las propiedades mecánicas, tolerancias y acabados superficiales necesarios para uso directo en ensamblajes.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=piezas#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
-      <div class="df-service-card">
+      <div class="df-service-card" id="inyeccion">
         <div class="df-card-image df-card-image--service">
           <img src="/Resources-Img-Vid/New images web Last images/Inyección de plástico.png" srcset="/Resources-Img-Vid/showcase/inyeccion-de-plastico-560.webp 560w, /Resources-Img-Vid/showcase/inyeccion-de-plastico-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Inyección de plástico" loading="lazy" decoding="async">
         </div>
@@ -127,11 +130,11 @@
           <span class="df-card-tag">Inyección</span>
           <h3>Inyección de plástico</h3>
           <p>Producción de piezas plásticas por inyección en molde. Bajo y alto volumen. Amplia selección de materiales y acabados superficiales.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
-      <div class="df-service-card">
+      <div class="df-service-card" id="seleccion-materiales">
         <div class="df-card-image df-card-image--service">
           <img src="/Resources-Img-Vid/New images web Last images/Materiales especializados.png" srcset="/Resources-Img-Vid/showcase/materiales-especializados-560.webp 560w, /Resources-Img-Vid/showcase/materiales-especializados-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Selección de materiales" loading="lazy" decoding="async">
         </div>
@@ -139,11 +142,11 @@
           <span class="df-card-tag">Materiales</span>
           <h3>Selección de materiales</h3>
           <p>Asesoría técnica para elegir el material óptimo según resistencia mecánica, térmica, química, acabado superficial y costo por pieza.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=materiales#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
-      <div class="df-service-card" style="grid-column:1/-1;max-width:480px;">
+      <div class="df-service-card" id="asesoria-tecnica">
         <div class="df-card-image df-card-image--service">
           <img src="/Resources-Img-Vid/New images web Last images/Optimización para fabricación.png" srcset="/Resources-Img-Vid/showcase/optimizacion-para-fabricacion-560.webp 560w, /Resources-Img-Vid/showcase/optimizacion-para-fabricacion-960.webp 960w" sizes="auto, (max-width: 640px) 92vw, (max-width: 1020px) 46vw, 560px" alt="Asesoría técnica" loading="lazy" decoding="async">
         </div>
@@ -151,7 +154,7 @@
           <span class="df-card-tag">Asesoría</span>
           <h3>Asesoría técnica</h3>
           <p>Revisión de diseño, orientación de impresión, selección de tolerancias y recomendaciones de proceso para optimizar costo y calidad.</p>
-          <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+          <a href="/contacto/?servicio=asesoria#solicitud" class="df-btn df-btn-primary">Solicitar cotización</a>
         </div>
       </div>
 
@@ -163,11 +166,11 @@
   <div class="df-container">
     <h2>¿Listo para fabricar tu pieza?</h2>
     <p>Comparte tu proyecto con nosotros y recibe asesoría técnica y cotización sin costo.</p>
-    <a href="../contacto/index.html" class="df-btn df-btn-primary">Solicitar cotización</a>
+    <a href="/contacto/" class="df-btn df-btn-primary">Solicitar cotización</a>
   </div>
 </div>
 
 <footer id="df-footer"></footer>
-<script src="../dualform-studio.js?v=2" defer></script>
+<script src="../dualform-studio.js?v=3" defer></script>
 </body>
 </html>

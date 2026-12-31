@@ -18,6 +18,16 @@
     swatch:[-.14, 1.02, .063, .422, .162],
     cad:[.61, .397, .035, .557, .216]
   }[type];
+  const clamp=value=>Math.min(1,Math.max(0,value));
+  function smooth(t){ t=clamp(t); return t*t*(3-2*t); }
+  const phase=(t,start,end)=>smooth((t-start)/(end-start));
+  // Start at the retaining hardware, then let the larger components follow.
+  // The poster and pre-rendered atlas retain their original linear poses.
+  const impellerTravel=t=>phase(t,.24,1);
+  const nutTravel=t=>phase(t,0,.78);
+  const baseTravel=t=>phase(t,.22,1);
+  const coverTravel=t=>phase(t,.12,.93);
+
   function createScene() {
     const gl = canvas.getContext('webgl', {alpha:true, antialias:true, powerPreference:'low-power'});
     if (!gl) return;
@@ -115,11 +125,14 @@
     const copper=[.81,.36,.13,.81], brass=[.86,.56,.20,.9], orange=[1,.316,.054,.035];
     const ivory=[.89,.91,.92,.12], blue=[.074,.31,.51,.13], recess=[.012,.017,.023,.025];
     const {cos,sin,PI}=Math, tau=2*PI;
-    const mesh=[], groups=[];
+    // Stream directly into a typed buffer to avoid boxing every vertex,
+    // copying a large JS array and spiking memory use on phones.
+    let mesh=new Float32Array(12*12288), cursor=0;
+    const groups=[];
     const fixed=[0,0,0,0];
     let path=null;
     function group(pose) {
-      groups.push({first:mesh.length/12, pose});
+      groups.push({first:cursor/12, pose});
     }
     group(()=>fixed);
     // Transform a primitive once when building the static vertex buffer.
@@ -131,13 +144,22 @@
       basis=before;
     }
     function face(a,b,c,d,mat) {
-      if(basis) { a=basis(...a); b=basis(...b); c=basis(...c); d=basis(...d); }
+      const triangle=d===c;
+      if(basis) { a=basis(...a); b=basis(...b); c=basis(...c); d=triangle?c:basis(...d); }
       const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
       const u=d[0]-a[0],v=d[1]-a[1],w=d[2]-a[2];
       const nx=y*w-z*v, ny=z*u-x*w, nz=x*v-y*u;
       const norm=Math.hypot(nx,ny,nz)||1;
+      if(cursor+72>mesh.length) {
+        const next=new Float32Array(mesh.length*2);
+        next.set(mesh);
+        mesh=next;
+      }
       function add(p,s,t) {
-        mesh.push(p[0],p[1],p[2],nx/norm,ny/norm,nz/norm,mat[0],mat[1],mat[2],mat[3],s,t);
+        mesh[cursor++]=p[0]; mesh[cursor++]=p[1]; mesh[cursor++]=p[2];
+        mesh[cursor++]=nx/norm; mesh[cursor++]=ny/norm; mesh[cursor++]=nz/norm;
+        mesh[cursor++]=mat[0]; mesh[cursor++]=mat[1]; mesh[cursor++]=mat[2]; mesh[cursor++]=mat[3];
+        mesh[cursor++]=s; mesh[cursor++]=t;
       }
       add(a,0,0); add(b,1,0); add(c,1,1);
       if(d!==c){ add(a,0,0); add(c,1,1); add(d,0,1); }
@@ -164,8 +186,8 @@
         const next=section(i);
         for(let k=0;k<8;k++) {
           const j=(k+1)%8;
-          if(!hole && k===3) face(here[3],next[3],[x,y+h,z],[x,y+h,z],mat);
-          else if(!hole && k===7) face(next[0],here[0],[x,y,z],[x,y,z],mat);
+          if(!hole && k===3) { const top=[x,y+h,z]; face(here[3],next[3],top,top,mat); }
+          else if(!hole && k===7) { const bottom=[x,y,z]; face(next[0],here[0],bottom,bottom,mat); }
           else if(hole || k<3) face(here[k],next[k],next[j],here[j],mat);
         }
         here=next;
@@ -333,14 +355,14 @@
     }
 
     function impeller() {
-      group(t=>[0,-.31*t,0,0]);
+      group(t=>[0,-.31*impellerTravel(t),0,0]);
       ring(-1.17,.95,.186,0,steel);
       ring(-1.07,.13,.23,.167,dark);
       ring(-.8,.245,.43,.156,dark);
       ring(-.571,.115,.63,.166,steel);
       ring(-.47,.065,1.026,.19,carbon);
       bolts(-.408,.77,8,.055);
-      group(t=>[0,.146*t,0,.89*t]);
+      group(t=>[0,.146*impellerTravel(t),0,.89*impellerTravel(t)]);
       ring(-.366,.098,1.536,.186,steel,{sides:96});
       ring(-.277,.081,1.512,.231,copper,{sides:96});
       ring(-.203,.02,1.434,.3,orange,{sides:96});
@@ -358,10 +380,10 @@
       taper(-.186,.73,.55,.361,orange);
       ring(.54,.071,.364,.175,copper);
       ring(.59,.044,.32,.172,steel);
-      group(t=>[0,.47*t,0,0]);
+      group(t=>[0,.47*phase(t,.125,.89),0,0]);
       ring(.637,.081,.323,.144,dark);
       ring(.71,.04,.281,.145,steel);
-      group(t=>[0,.84*t,0,-1.4*t]);
+      group(t=>[0,.84*nutTravel(t),0,-1.4*nutTravel(t)]);
       ring(.75,.196,.235,.097,steel,{sides:6});
       ring(.94,.022,.173,.095,carbon);
     }
@@ -399,7 +421,7 @@
 
     function enclosure() {
       const pcb=[.022,.265,.256,.24];
-      group(t=>[0,-.25-.57*t,0,0]);
+      group(t=>[0,-.25-.57*baseTravel(t),0,0]);
       box(0,-.47,0,2.76,.108,1.864,dark,.19);
       box(0,-.386,0,2.76,.326,1.864,carbon,.19,.091);
       corners(1.14,.672,(x,z)=>ring(-.38,.31,.111,.042,steel,{x,z,sides:24}));
@@ -408,9 +430,9 @@
         box(x,-.281,.991,.22,.093,.01,recess,.022);
       }
       for(let i=0;i<9;i++)box(.118+i*.117,-.337,.931,.051,.154,.008,recess,.013);
-      group(t=>[0,-.236-.26*t,0,0]);
+      group(t=>[0,-.236-.26*baseTravel(t),0,0]);
       box(0,-.065,0,2.72,.046,1.825,orange,.19,.083);
-      group(t=>[0,-.253+.057*t,0,0]);
+      group(t=>[0,-.253+.057*baseTravel(t),0,0]);
       box(0,-.034,0,2.482,.065,1.53,pcb,.122);
       corners(1.14,.672,(x,z)=>{
         ring(.029,.019,.093,.051,brass,{x,z,sides:20});
@@ -435,7 +457,7 @@
         ring(.035,.221,.135,0,dark,{x:-.855,z,sides:24});
         ring(.247,.02,.114,0,steel,{x:-.855,z,sides:24});
       }
-      group(t=>[0,-.251+.725*t,0,0]);
+      group(t=>[0,-.251+.725*coverTravel(t),0,0]);
       box(0,.061,0,2.76,.116,1.864,ivory,.19,.087);
       box(0,.162,0,2.76,.122,1.864,ivory,.19);
       box(0,.275,0,2.48,.02,1.586,[.758,.795,.83,.18],.152);
@@ -447,7 +469,7 @@
       }
       for(let i=0;i<3;i++)box(-.673,.302,-.14+i*.144,.663,.012,.072,orange,.028);
       corners(1.14,.672,(x,z)=>ring(.3,.006,.057,0,recess,{x,z,sides:20}));
-      group(t=>[0,-.255+1.076*t,0,0]);
+      group(t=>[0,-.255+1.076*phase(t,0,.84),0,0]);
       corners(1.14,.672,(x,z)=>{
         ring(.119,.189,.033,0,steel,{x,z,sides:12});
         bolt(x,.305,z,.077,dark);
@@ -525,10 +547,10 @@
     }
     const parts={print:printer,mold:injection,rotor:impeller,drive:gears,swatch:samples,coupling:enclosure,cad:bearing};
     parts[type]();
-    const count=mesh.length/12;
+    const count=cursor/12;
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh),gl.STATIC_DRAW);
-    mesh.length=0;
+    gl.bufferData(gl.ARRAY_BUFFER,mesh.subarray(0,cursor),gl.STATIC_DRAW);
+    mesh=null;
     for(const [attr,dim,offset] of [['position',3,0],['normal',3,3],['color',4,6],['uv',2,10]]) {
       const id=gl.getAttribLocation(program,attr);
       gl.enableVertexAttribArray(id);
@@ -560,9 +582,16 @@
   const label=button.querySelector('span');
   let frame=0, previous=0, visible=true, hover=false, pinned=false, detail=-1;
   let x=0,y=0,tx=0,ty=0,progress=0,intro=reduced.matches?0:1;
-  let fallback=false, draw;
+  let fallback=false, draw, lastAtlasFrame=-1;
+  let width=0,height=0;
+  let lx=0,ly=0,lightX=0,lightY=0;
+  let held=-1, gesture=null, suppressClick=false;
+  const hitY=[];
+  const canMatchFocus=window.CSS?.supports('selector(:focus-visible)');
+  const keyboardFocus=el=>canMatchFocus?el.matches(':focus-visible'):document.activeElement===el;
+  const normalized=n=>Math.max(-1,Math.min(1,n));
   const {sin,cos}=Math;
-  const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
+
 
   // Locations are in model coordinates. Apply the camera projection to the
   // HTML buttons too, so the callouts stay attached while the parts move.
@@ -575,8 +604,10 @@
       }
       case 'mold':return [[.863,.254-.65*smooth(t*1.25),.863],[0,1.05+.92*smooth(t*1.13),0]];
       case 'drive':return [[-.71,.4,0],[1.04,.4,0]];
-      case 'rotor':return [[1.03,.21+.146*t,.287],[0,.918+.84*t,0]];
-      case 'coupling':return [[.647,.061+.725*t,0],[-.666,-.54-.57*t,.932]];
+      case 'rotor':return [[1.03,.21+.146*(fallback?t:impellerTravel(t)),.287],
+        [0,.918+.84*(fallback?t:nutTravel(t)),0]];
+      case 'coupling':return [[.647,.061+.725*(fallback?t:coverTravel(t)),0],
+        [-.666,-.54-.57*(fallback?t:baseTravel(t)),.932]];
       case 'swatch':return [0,4].map(i=>{
         const a=(i-2)*(.243+.264*t);
         return [-1.22+1.55*cos(a),-.15+i*.116,.146+1.55*sin(a)];
@@ -585,51 +616,72 @@
     }
   }
   function paint() {
-    const t=fallback ? Math.round(progress*15)/15 : progress;
-    const u=fallback?0:x, v=fallback?0:y, easeIn=fallback?0:intro;
-    const yaw=spin+.235*u-.28*easeIn+.16*t, pitch=tilt-.084*v, bank=roll+.04*u;
-    const z=zoom-.024*easeIn;
+    // Ease in and out without changing the speed ratio of meshing gears.
+    const eased=progress+(smooth(progress)-progress)*(type==='print' ? .3 : .54);
+    const t=fallback ? Math.round(eased*15)/15 : eased;
+    hero.style.setProperty('--light-x',(-lx*10).toFixed(1)+'px');
+    hero.style.setProperty('--light-y',(-ly*6).toFixed(1)+'px');
+    stage.style.setProperty('--daylight-x',(lx*27).toFixed(1)+'%');
+    stage.style.setProperty('--daylight-y',(ly*17).toFixed(1)+'%');
+    button.style.setProperty('--travel',eased.toFixed(3));
+    if(fallback && lastAtlasFrame===t) return;
+    lastAtlasFrame=t;
+    // Start and finish at the poster's camera angle so a slow GPU does
+    // not make the part jump when the live scene replaces the still.
+    const u=fallback?0:x, v=fallback?0:y;
+    const settle=fallback?0:sin(Math.PI*intro);
+    const yaw=spin+.235*u-.105*settle+.16*t, pitch=tilt-.084*v, bank=roll+.04*u;
+    const z=zoom-.008*settle;
     draw(t,yaw,pitch,bank,z);
     anchors(t).forEach(([a,b,c],i)=>{
       const X=a*cos(yaw)-c*sin(yaw), d=a*sin(yaw)+c*cos(yaw);
       const Y=b*cos(pitch)-d*sin(pitch), Z=b*sin(pitch)+d*cos(pitch);
       const f=z/(1-Z*.035);
-      pins[i].style.left=(50+37.5*(X*cos(bank)-Y*sin(bank))*f)+'%';
-      pins[i].style.top=(50-50*(X*sin(bank)+Y*cos(bank)+lift)*f)+'%';
+      const left=.5+.375*(X*cos(bank)-Y*sin(bank))*f;
+      hitY[i]=.5-.5*(X*sin(bank)+Y*cos(bank)+lift)*f;
+      const dx=(width*left).toFixed(2), dy=(height*hitY[i]).toFixed(2);
+      pins[i].style.transform='translate3d('+dx+'px,'+dy+'px,0) translate(-50%,-50%)';
     });
-    stage.style.setProperty('--shadow-offset',(-u*4).toFixed(2)+'%');
+    stage.style.setProperty('--shadow-offset',(-u*5).toFixed(2)+'%');
     stage.style.setProperty('--shadow-width',1+t*.1);
-    hero.style.setProperty('--light-x',(-u*6).toFixed(1)+'px');
-    hero.style.setProperty('--light-y',(-v*4).toFixed(1)+'px');
   }
 
   function tick(now) {
     frame=0;
     if (!visible || document.hidden || detail!==-1) { previous=0; return; }
-    const dt=previous?Math.max(0,now-previous):16;
+    const dt=previous?Math.min(64,Math.max(0,now-previous)):16;
     previous=now;
-    const damp=1-Math.exp(-dt/140);
+    const damp=1-Math.exp(-dt/115);
     const goal=(pinned || hover)?1:0;
     x+=(tx-x)*damp; y+=(ty-y)*damp;
+    lx+=(lightX-lx)*damp; ly+=(lightY-ly)*damp;
     intro*=Math.exp(-dt/200);
     const travel=dt/(goal?duration:Math.min(790,duration));
+    const manual=gesture?.dragging;
     if (reduced.matches) progress=goal;
+    else if(manual) progress=gesture.progress;
     else if (goal) progress=Math.min(1,progress+travel);
     else progress=Math.max(0,progress-travel);
     if (Math.abs(goal-progress)<.001) progress=goal;
     paint();
-    if(Math.max(Math.abs(tx-x),Math.abs(ty-y),Math.abs(goal-progress),intro)>.001) wake();
+    if(Math.max(Math.abs(tx-x),Math.abs(ty-y),Math.abs(lightX-lx),
+      Math.abs(lightY-ly),manual?0:Math.abs(goal-progress),intro)>.001) wake();
     else previous=0;
   }
   function wake() {
     if(draw && !frame && visible && !document.hidden && detail===-1) frame=requestAnimationFrame(tick);
   }
   function resize() {
-    const width=canvas.clientWidth;
-    if(!draw || !width) return;
-    const dpr=Math.min(2,devicePixelRatio||1,1152/width);
-    canvas.width=Math.round(width*dpr);
-    canvas.height=Math.round(canvas.clientHeight*dpr);
+    if(!draw) return;
+    const bounds=stage.getBoundingClientRect();
+    if(!bounds.width || !bounds.height) return;
+    width=bounds.width; height=bounds.height;
+    const dpr=Math.min(2,window.devicePixelRatio||1,1152/width);
+    const nextWidth=Math.round(width*dpr),nextHeight=Math.round(height*dpr);
+    if(canvas.width!==nextWidth || canvas.height!==nextHeight){
+      canvas.width=nextWidth; canvas.height=nextHeight;
+    }
+    lastAtlasFrame=-1;
     paint();
   }
   function showDetail(index) {
@@ -638,7 +690,7 @@
     pins.forEach((pin,i)=>{
       pin.setAttribute('aria-expanded',String(index===i));
       notes[i].hidden=index!==i;
-      if(index===i) notes[i].classList.toggle('above',parseFloat(pin.style.top)>50);
+      if(index===i) notes[i].classList.toggle('above',hitY[i]>.5);
     });
     if(index===-1) wake();
   }
@@ -652,15 +704,14 @@
   }
   function reset() {
     hover=false;
-    tx=ty=0;
-    if(reduced.matches) x=y=intro=0;
+    tx=ty=lightX=lightY=0;
+    if(reduced.matches) x=y=lx=ly=intro=0;
     wake();
   }
-  let held=-1;
   pins.forEach((pin,i)=>{
     pin.setAttribute('aria-describedby',notes[i].id);
     pin.addEventListener('focus',()=>{
-      if(pin.matches(':focus-visible'))showDetail(i);
+      if(keyboardFocus(pin))showDetail(i);
     });
     pin.addEventListener('blur',()=>{
       if(detail===i){held=-1;showDetail(-1);}
@@ -670,26 +721,70 @@
       showDetail(held);
     });
   });
-  stage.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch' || held!==-1) return;
+  // A horizontal swipe scrubs one cycle. A tap still plays it, and the
+  // browser keeps control of vertical scrolling, pinch and edge gestures.
+  stage.addEventListener('pointerdown',e=>{
+    suppressClick=false;
+    if(!draw || !e.isPrimary || e.pointerType==='mouse' || reduced.matches ||
+      e.target.closest('button') || e.clientX<22 || innerWidth-e.clientX<22) return;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,progress,start:progress};
+  },{passive:true});
+  function scrub(e) {
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+    if(!gesture.dragging) {
+      if(Math.max(Math.abs(dx),Math.abs(dy))<10) return;
+      if(Math.abs(dy)*1.25>=Math.abs(dx)){ gesture=null; suppressClick=true; return; }
+      gesture.dragging=true;
+      stage.classList.add('is-scrubbing');
+      held=-1; showDetail(-1);
+    }
+    const distance=dx/Math.max(132,width*.6);
+    gesture.progress=clamp(gesture.start+distance);
+    lightX=tx=normalized(distance);
+    lightY=ty=normalized(2*(e.clientY-gesture.y)/height);
+    wake();
+  }
+  function release(e) {
+    if(!gesture || e.pointerId!==gesture.id) return;
+    const drag=gesture;
+    gesture=null;
+    if(!drag.dragging) return;
+    stage.classList.remove('is-scrubbing');
+    suppressClick=true;
+    reset();
+    if(e.type==='pointerup') {
+      progress=drag.progress;
+      pin(progress>=.5);
+    }
+  }
+  stage.addEventListener('pointerup',release);
+  stage.addEventListener('pointercancel',release);
+  hero.addEventListener('pointermove',e=>{
+    if(gesture && e.pointerId===gesture.id) { scrub(e); return; }
+    if(e.pointerType==='touch' || held!==-1 || !visible) return;
     const target=pins.indexOf(e.target.closest('.df-part'));
     if(target!==-1) { showDetail(target); return; }
-    if(!pins.some(pin=>pin.matches(':focus-visible'))) showDetail(-1);
-    if(reduced.matches) return;
-    const b=stage.getBoundingClientRect();
-    const inside=!button.contains(e.target);
-    tx=inside?2*(e.clientX-b.left)/b.width-1:0;
-    ty=inside?2*(e.clientY-b.top)/b.height-1:0;
+    if(pins.some(keyboardFocus)) return;
+    showDetail(-1);
+    if(reduced.matches || !draw) return;
+    const b=hero.getBoundingClientRect(),s=stage.getBoundingClientRect();
+    if(!width || !height || !b.width || !b.height) return;
+    lightX=normalized(2*(e.clientX-b.left)/b.width-1);
+    lightY=normalized(2*(e.clientY-b.top)/b.height-1);
+    const inside=stage.contains(e.target) && !button.contains(e.target);
+    tx=inside?normalized(2*(e.clientX-s.left)/width-1):lightX*.35;
+    ty=inside?normalized(2*(e.clientY-s.top)/height-1):lightY*.35;
     hover=inside && !pinned;
     wake();
-  });
+  },{passive:true});
   function leave() {
-    if(held===-1 && !pins.some(p=>p.matches(':focus-visible'))) showDetail(-1);
+    if(held===-1 && !pins.some(keyboardFocus)) showDetail(-1);
     reset();
   }
-  stage.addEventListener('pointerleave',leave);
-  stage.addEventListener('pointercancel',leave);
+  hero.addEventListener('pointerleave',leave);
+  hero.addEventListener('pointercancel',leave);
   stage.addEventListener('click',e=>{
+    if(suppressClick && e.detail && e.target===stage){suppressClick=false; return;}
     if(e.target.closest('.df-part')) return;
     held=-1;
     if(detail!==-1 && !button.contains(e.target)) showDetail(-1);
@@ -704,14 +799,24 @@
     if(detail!==-1) showDetail(-1);
     else pin(false);
   });
-  reduced.addEventListener('change',reset);
+  if(reduced.addEventListener) reduced.addEventListener('change',reset);
+  else reduced.addListener(reset);
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize',resize);
   if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
     if(visible) wake();
+    else { previous=0; leave(); }
   }).observe(stage);
-  document.addEventListener('visibilitychange',()=>{previous=0; if(!document.hidden) wake();});
+  document.addEventListener('visibilitychange',()=>{
+    previous=0;
+    if(!document.hidden) wake();
+    else {
+      gesture=null;
+      stage.classList.remove('is-scrubbing');
+      leave();
+    }
+  });
   function present() {
     resize();
     button.hidden=false;
@@ -721,12 +826,12 @@
   }
 
   // The fallback only loads when WebGL is unavailable or its context is lost.
-  // All sixteen views use the same camera and component paths as the live model.
+  // The sixteen original views keep their baked poses and matching pin positions.
   function useFrames() {
     if(fallback) return;
     fallback=true;
     cancelAnimationFrame(frame);
-    frame=previous=x=y=tx=ty=intro=0;
+    frame=previous=x=y=tx=ty=lx=ly=lightX=lightY=intro=0;
     draw=null;
     held=-1;
     showDetail(-1);
@@ -734,13 +839,11 @@
     button.hidden=true;
     pins.forEach(pin=>pin.hidden=true);
     const atlas=new Image();
+    atlas.decoding='async';
     atlas.onload=()=>{
       canvas.style.backgroundImage='url("'+atlas.src+'")';
-      let last=-1;
       draw=t=>{
         const index=Math.round(t*15);
-        if(last===index) return;
-        last=index;
         canvas.style.backgroundPosition=(index%4)*100/3+'% '+Math.floor(index/4)*100/3+'%';
       };
       present();
@@ -749,10 +852,21 @@
   }
 
   canvas.addEventListener('webglcontextlost',useFrames,{once:true});
-  requestAnimationFrame(()=>{
-    if(fallback) return;
+  // Keep the small HTML poster visible while the first paint completes.
+  // A restored tab that starts far below the hero does not need a GL context.
+  function initialize(){
+    if(fallback || draw) return;
     try { draw=createScene(); } catch { draw=null; }
     if(draw) present();
     else useFrames();
-  });
+  }
+  if('IntersectionObserver' in window) {
+    const near=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting) {
+        near.disconnect();
+        requestAnimationFrame(initialize);
+      }
+    },{rootMargin:'240px'});
+    near.observe(stage);
+  } else requestAnimationFrame(initialize);
 })();

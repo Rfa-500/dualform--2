@@ -1,4 +1,4 @@
-/* dualform-page-common.js v11 — premium footer + chip helper */
+/* dualform-page-common.js v12 — premium footer + chip helper */
 (function() {
 
   function getSiteRoot() {
@@ -38,8 +38,8 @@
             '<div class="df-ft-col"><h4>Servicios</h4><ul>' +
               '<li><a href="' + pfx + 'impresion-3d/">Impresi\u00f3n 3D</a></li>' +
               '<li><a href="' + pfx + 'inyeccion-de-plastico/">Inyecci\u00f3n de pl\u00e1stico</a></li>' +
-              '<li><a href="' + pfx + 'servicios/">Dise\u00f1o 3D</a></li>' +
-              '<li><a href="' + pfx + 'servicios/">Prototipado r\u00e1pido</a></li>' +
+              '<li><a href="' + pfx + 'servicios/#diseno-cad">Dise\u00f1o 3D</a></li>' +
+              '<li><a href="' + pfx + 'servicios/#prototipado-rapido">Prototipado r\u00e1pido</a></li>' +
             '</ul></div>' +
             // Pages column
             '<div class="df-ft-col"><h4>P\u00e1ginas</h4><ul>' +
@@ -119,6 +119,25 @@
       panel.replaceChildren(info, media);
     }
 
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Seleccionar material');
+    bar.onkeydown = function (event) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const buttons = Array.from(bar.querySelectorAll('button'));
+      const index = buttons.indexOf(event.target);
+      if (index < 0) return;
+      let next;
+      switch (event.key) {
+        case 'ArrowRight': next = (index + 1) % buttons.length; break;
+        case 'ArrowLeft': next = (index + buttons.length - 1) % buttons.length; break;
+        case 'Home': next = 0; break;
+        case 'End': next = buttons.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      buttons[next].focus();
+      buttons[next].click();
+    };
     bar.replaceChildren();
     Object.keys(data).forEach(key => {
       const button = element('button', 'df-chip', key);

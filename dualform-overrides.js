@@ -26,32 +26,19 @@
     }
   }, true);
 
-  function animateVisible(track, callback) {
-    var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var visible = false;
-    var frameId = 0;
-    function tick(time) {
-      callback(time);
-      frameId = requestAnimationFrame(tick);
+  var catalogMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function whenVisible(element, update) {
+    var onscreen = !('IntersectionObserver' in window);
+    function notify() { update(onscreen && !document.hidden); }
+    if (!onscreen) {
+      new IntersectionObserver(function (entries) {
+        onscreen = entries[entries.length - 1].isIntersecting;
+        notify();
+      }).observe(element);
     }
-    function sync() {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-      if (visible && !motion.matches && !document.hidden && !track.contains(document.activeElement)) frameId = requestAnimationFrame(tick);
-    }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function(entries) {
-        visible = entries[0].isIntersecting;
-        sync();
-      }).observe(track);
-    } else {
-      visible = true;
-      sync();
-    }
-    track.addEventListener('focusin', sync);
-    track.addEventListener('focusout', function() { setTimeout(sync, 0); });
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('visibilitychange', notify);
+    notify();
   }
 
   function getSiteRoot() {
@@ -63,28 +50,6 @@
     if (cleanSrc && cleanSrc.indexOf('/') !== -1) return cleanSrc.slice(0, cleanSrc.lastIndexOf('/') + 1);
     return './';
   }
-  /* ─────────────────────────────────────────────────────────
-     HELPERS
-  ───────────────────────────────────────────────────────── */
-
-  /** Find the outermost TwelveColumnLayout section that contains `text` */
-  function findSectionByText(text) {
-    var lc = text.toLowerCase();
-    var wrappers = document.querySelectorAll(
-      '.TwelveColumnLayout_wrapper__OBqeh, section[class*="TwelveColumnLayout_wrapper"]'
-    );
-    for (var i = 0; i < wrappers.length; i++) {
-      if (wrappers[i].textContent.toLowerCase().indexOf(lc) !== -1) {
-        return wrappers[i];
-      }
-    }
-    return null;
-  }
-
-  function hideSection(el) {
-    if (el) el.classList.add('df-hide-legacy');
-  }
-
   function svgIcon(path, vb) {
     vb = vb || '0 0 24 24';
     return '<svg viewBox="' + vb + '"><' + 'g>' + path + '<\/g><\/svg>';
@@ -96,79 +61,9 @@
     arrow:   '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>'
   };
 
-
-  /* ─────────────────────────────────────────────────────────
-     1. DROPDOWN HOVER — JS reinforcement (CSS does most work)
-  ───────────────────────────────────────────────────────── */
-  function fixDropdowns() {
-    var items = document.querySelectorAll('#df-header .df-nav-item');
-    items.forEach(function (item) {
-      var drop = item.querySelector('.df-dropdown');
-      if (!drop) return;
-      var t = null;
-      function open()  { clearTimeout(t); drop.style.opacity='1'; drop.style.visibility='visible'; drop.style.pointerEvents='auto'; drop.style.transform='translateX(-50%) translateY(0)'; }
-      function close() { t = setTimeout(function(){ drop.style.opacity=''; drop.style.visibility=''; drop.style.pointerEvents=''; drop.style.transform=''; }, 140); }
-      item.addEventListener('mouseenter', open);
-      item.addEventListener('mouseleave', close);
-      drop.addEventListener('mouseenter', open);
-      drop.addEventListener('mouseleave', close);
-    });
-  }
-
-  /* ─────────────────────────────────────────────────────────
-     2. HERO — Content and CTA links are now in index.html
-  ───────────────────────────────────────────────────────── */
-  /* ─────────────────────────────────────────────────────────
-     3. SECTOR CARDS — New 7-card uniform section
-        Replaces legacy LinksSection tiles entirely
-  ───────────────────────────────────────────────────────── */
-
-  var SECTOR_CARDS = [
-    { name: 'Ingeniería',             img: 'Ingeniería.png' },
-    { name: 'Prototipado',            img: 'Prototipado.png' },
-    { name: 'Piezas funcionales',     img: 'Piezas funcionales.png' },
-    { name: 'Fabricación',            img: 'Fabricación.png' },
-    { name: 'Moldes',                 img: 'Moldes.png' },
-    { name: 'Desarrollo de producto', img: 'Desarrollo de producto.png' },
-    { name: 'Producción',             img: 'Production.png' }
-  ];
-
-  function injectSectorsSection() {
-    if (document.getElementById('df-sectors-section')) return;
-
-    // Find the #industries container — insert directly after it
-    var industriesEl = document.getElementById('industries');
-    if (!industriesEl) return;
-
-    var cardsHTML = SECTOR_CARDS.map(function(s) {
-      return '<div class="df-sector-card" role="listitem">'
-        + '<div class="df-sector-icon df-sector-icon--img"><img src="Resources-Img-Vid/Vectores/' + s.img + '" alt="' + s.name + '"></div>'
-        + '<div class="df-sector-name">' + s.name + '</div>'
-        + '</div>';
-    }).join('');
-
-    var sec = document.createElement('div');
-    sec.id = 'df-sectors-section';
-    sec.innerHTML = '<div class="df-sectors-inner">'
-      + '<div class="df-sectors-label">Sectores de aplicación</div>'
-      + '<div class="df-sectors-grid" role="list" tabindex="0" aria-label="Sectores de aplicación">' + cardsHTML + '</div>'
-      + '</div>';
-
-    industriesEl.insertAdjacentElement('afterend', sec);
-  }
-
-  function deactivateIndustryCards() {
-    document.querySelectorAll('.LinksSection_link__FcOz8, .LinksSection_tile__ctao0').forEach(function(el){
-      el.style.setProperty('display','none','important');
-    });
-  }
-
-  /* ─────────────────────────────────────────────────────────
-     4. SERVICIOS SECTION — Premium horizontal showcase
-  ───────────────────────────────────────────────────────── */
   function injectServiciosSection() {
     if (document.getElementById('df-servicios-section')) return;
-    var anchor = document.getElementById('featured-products') || document.getElementById('industries');
+    var anchor = document.getElementById('df-sectors-section');
     if (!anchor) return;
 
     var ARROW_R = '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
@@ -191,28 +86,28 @@
       {
         title: 'Dise\u00f1o 3D',
         desc:  'Modelado CAD profesional y dise\u00f1o orientado a manufactura (DFM). Del concepto al archivo listo para producci\u00f3n.',
-        href:  getSiteRoot() + 'servicios/',
+        href:  getSiteRoot() + 'servicios/#diseno-cad',
         img:   '/Resources-Img-Vid/home/diseno-3d-diseno-cad-3d.webp',
         icon:  '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>'
       },
       {
         title: 'Prototipado R\u00e1pido',
         desc:  'Del concepto al prototipo f\u00edsico en horas. Validamos forma, ajuste y funci\u00f3n antes de comprometerte con herramienta.',
-        href:  getSiteRoot() + 'servicios/',
+        href:  getSiteRoot() + 'servicios/#prototipado-rapido',
         img:   'Resources-Img-Vid/home/prototipo.webp',
         icon:  '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>'
       },
       {
         title: 'Piezas Funcionales',
         desc:  'Producci\u00f3n de piezas listas para uso final con los materiales y procesos \u00f3ptimos para cada aplicaci\u00f3n industrial.',
-        href:  getSiteRoot() + 'servicios/',
+        href:  getSiteRoot() + 'servicios/#piezas-funcionales',
         img:   'Resources-Img-Vid/home/pieza-final.webp',
         icon:  '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/>'
       },
       {
         title: 'Selecci\u00f3n de Materiales',
         desc:  'Asesor\u00eda en la elecci\u00f3n del material \u00f3ptimo seg\u00fan requerimientos mec\u00e1nicos, t\u00e9rmicos, qu\u00edmicos o est\u00e9ticos.',
-        href:  getSiteRoot() + 'servicios/',
+        href:  getSiteRoot() + 'servicios/#seleccion-materiales',
         img:   'Resources-Img-Vid/home/materiales.webp',
         icon:  '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'
       }
@@ -224,7 +119,7 @@
       var imgContent;
       if (s.img) {
         imgContent =
-          '<img src="' + s.img + '" alt="' + s.title + '" class="df-serv-real-img" loading="lazy" decoding="async"'
+          '<img src="' + s.img + '" alt="' + s.title + '" class="df-serv-real-img" draggable="false" loading="lazy" decoding="async"'
           + '>'
           + '<div class="df-serv-img-overlay"></div>'
           + '<span class="df-serv-num">' + num + '</span>'
@@ -240,155 +135,167 @@
           + '<span class="df-serv-placeholder-label">Imagen pr\u00f3ximamente</span>'
           + '</div>';
       }
-      return '<div class="df-serv-card">'
+      return '<div class="df-serv-card" data-service="' + i + '" role="group" aria-label="' + (i + 1) + ' de ' + services.length + '">'
         + '<div class="df-serv-card-img">'
         + imgContent
         + '</div>'
         + '<div class="df-serv-card-body">'
         + '<h3>' + s.title + '</h3>'
         + '<p>' + s.desc + '</p>'
-        + '<a class="df-serv-card-link" href="' + s.href + '">Ver m\u00e1s ' + ARROW_R + '</a>'
+        + '<a class="df-serv-card-link" draggable="false" aria-label="Ver más sobre ' + s.title + '" href="' + s.href + '">Ver m\u00e1s ' + ARROW_R + '</a>'
         + '</div>'
         + '</div>';
     }).join('');
 
-    var dots = services.map(function(_, i) {
-      return '<span class="df-serv-dot' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '"></span>';
-    }).join('');
-
-    var sec = document.createElement('div');
+    var sec = document.createElement('section');
     sec.id = 'df-servicios-section';
+    sec.setAttribute('aria-labelledby', 'df-serv-heading');
+    sec.setAttribute('aria-roledescription', 'carrusel');
     sec.innerHTML =
       '<div class="df-serv-inner">'
       + '<div class="df-serv-header">'
       + '<span class="df-serv-eyebrow">Nuestros servicios</span>'
-      + '<h2>Servicios <span>principales</span></h2>'
+      + '<h2 id="df-serv-heading">Servicios <span>principales</span></h2>'
       + '<p>Soluciones de manufactura aditiva e inyección para cada etapa de tu proyecto.</p>'
       + '</div>'
       + '<div class="df-serv-track-wrap">'
       + '<div class="df-serv-track" id="df-serv-track">' + cards + '</div>'
       + '</div>'
-      + '<div class="df-serv-dots" id="df-serv-dots">' + dots + '</div>'
+      + '<div class="df-serv-tools">'
+      + '<div class="df-serv-count" aria-hidden="true"><strong>01</strong> / 0' + services.length + '</div>'
+      + '<div class="df-serv-line" aria-hidden="true"></div>'
+      + '<button class="df-serv-toggle" type="button" aria-label="Pausar carrusel de servicios" aria-controls="df-serv-track">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/><path d="M7 4l13 8-13 8z"/></svg></button>'
+      + '<button class="df-serv-prev" type="button" aria-label="Servicio anterior" aria-controls="df-serv-track">' + ARROW_R + '</button>'
+      + '<button class="df-serv-next" type="button" aria-label="Servicio siguiente" aria-controls="df-serv-track">' + ARROW_R + '</button>'
+      + '<span class="df-serv-status" role="status"></span></div>'
       + '</div>';
 
     anchor.insertAdjacentElement('afterend', sec);
-    // Add named anchor for #servicios-principales hero button link
-    var spAnchor = document.createElement('a');
-    spAnchor.id = 'servicios-principales';
-    spAnchor.style.cssText = 'display:block;position:relative;top:-80px;visibility:hidden;';
-    spAnchor.setAttribute('aria-hidden','true');
-    sec.insertBefore(spAnchor, sec.firstChild);
+    sec.querySelector('.df-serv-header').id = 'servicios-principales';
 
-    // ── Carousel auto-play (RAF-based, infinite loop) ──
-    setTimeout(function() {
-      var track = document.getElementById('df-serv-track');
-      var dotsEl = document.getElementById('df-serv-dots');
-      if (!track) return;
-
-      // Double the cards for seamless infinite scroll
-      track.innerHTML += track.innerHTML;
-
-      var dotEls = dotsEl ? dotsEl.querySelectorAll('.df-serv-dot') : [];
-      var total = services.length;
-      var speed = 0.55;   // px per frame — slow & premium
-      var isPaused = false;
-      var isDragging = false;
-      var dragStartX = 0;
-      var dragScrollStart = 0;
-
-      // Pause on hover
-      track.addEventListener('mouseenter', function() { isPaused = true; });
-      track.addEventListener('mouseleave', function() { if (!isDragging) isPaused = false; });
-
-      // Pause on touch
-      track.addEventListener('touchstart', function() { isPaused = true; }, { passive: true });
-      track.addEventListener('touchend', function() {
-        clearTimeout(track._resumeTouch);
-        track._resumeTouch = setTimeout(function() { isPaused = false; }, 1800);
-      }, { passive: true });
-
-      // Mouse drag (desktop)
-      track.addEventListener('mousedown', function(e) {
-        isDragging = true;
-        isPaused = true;
-        dragStartX = e.pageX;
-        dragScrollStart = track.scrollLeft;
-        track.style.cursor = 'grabbing';
-      });
-      document.addEventListener('mousemove', function(e) {
-        if (!isDragging) return;
-        track.scrollLeft = dragScrollStart - (e.pageX - dragStartX);
-      });
-      document.addEventListener('mouseup', function() {
-        if (!isDragging) return;
-        isDragging = false;
-        track.style.cursor = 'grab';
-        clearTimeout(track._resumeDrag);
-        track._resumeDrag = setTimeout(function() { isPaused = false; }, 1500);
-      });
-
-      // Dot sync helper
-      function syncDots() {
-        if (!dotEls.length) return;
-        // Get card width (320px + 20px gap)
-        var firstCard = track.querySelector('.df-serv-card');
-        var cw = firstCard ? firstCard.offsetWidth + 20 : 340;
-        var halfScroll = track.scrollWidth / 2;
-        var pos = track.scrollLeft % halfScroll;
-        var idx = Math.round(pos / cw) % total;
-        dotEls.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
-      }
-
-      // RAF loop
-      function frame() {
-        if (!isPaused) {
-          track.scrollLeft += speed;
-          // When we've scrolled past the first copy, jump back silently
-          if (track.scrollLeft >= track.scrollWidth / 2) {
-            track.scrollLeft -= track.scrollWidth / 2;
-          }
-          syncDots();
-        }
-      }
-      animateVisible(track, frame);
-    }, 500);
+    setupServices(sec, services);
   }
 
-  /* ─────────────────────────────────────────────────────────
-     5. HIDE LEGACY SECTIONS (initial fast pass)
-  ───────────────────────────────────────────────────────── */
-  function hideLegacySections() {
-    // Hide featured products and news by ID (fastest, safest)
-    ['featured-products', 'us-featured-products', 'news', 'us-news',
-     'localpromo', 'materials'].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.classList.add('df-hide-legacy');
+  function setupServices(sec, services) {
+    var track = sec.querySelector('.df-serv-track');
+    var toggle = sec.querySelector('.df-serv-toggle');
+    var count = sec.querySelector('.df-serv-count strong');
+    var line = sec.querySelector('.df-serv-line');
+    var status = sec.querySelector('.df-serv-status');
+    var total = services.length;
+    var stride, active = 0, idle, timer, drag;
+    var visible = false, hovering = false, paused = false;
+
+    // Native momentum and snapping. The middle set alone participates in tab order.
+    var originals = Array.from(track.children);
+    function copy(card) {
+      var cloned = card.cloneNode(true);
+      cloned.setAttribute('aria-hidden', 'true');
+      cloned.querySelector('a').tabIndex = -1;
+      return cloned;
+    }
+    track.prepend.apply(track, originals.map(copy));
+    track.append.apply(track, originals.map(copy));
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!visible || paused || drag || hovering || catalogMotion.matches ||
+          track.contains(document.activeElement)) return;
+      timer = setTimeout(function () { step(1); }, 5100);
+    }
+
+    function mark(index) {
+      var next = (index % total + total) % total;
+      if (next !== active) status.textContent = '';
+      active = next;
+      count.textContent = '0' + (active + 1);
+      line.style.setProperty('--progress', (active + 1) / total);
+    }
+
+    function measure() {
+      stride = (originals[1].offsetLeft - originals[0].offsetLeft);
+      if (!stride) return;
+      track.scrollLeft = (total + active) * stride;
+      mark(active);
+    }
+    measure();
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(track);
+    else window.addEventListener('resize', measure);
+
+    function settle() {
+      if (!stride || drag) return;
+      var index = Math.round(track.scrollLeft / stride);
+      mark(index);
+      if (index < total || index >= total * 2) track.scrollLeft = (total + active) * stride;
+      schedule();
+    }
+
+    function step(direction, manual) {
+      if (!stride) return;
+      clearTimeout(idle);
+      // Advance from the last requested card even if a previous slide is mid-flight.
+      // Use the nearest copy so crossing the seam never rewinds the whole rail.
+      mark(active + direction);
+      var position = track.scrollLeft / stride;
+      var index = active + total * Math.round((position - active) / total);
+      if (direction < 0 && index - position === total / 2) index -= total;
+      if (index < 0 || index * stride > track.scrollWidth - track.clientWidth) index = total + active;
+      if (manual) status.textContent = services[active].title + ', ' + (active + 1) + ' de ' + total;
+      track.scrollTo({ left: index * stride, behavior: catalogMotion.matches ? 'auto' : 'smooth' });
+      schedule();
+    }
+
+    track.addEventListener('scroll', function () {
+      clearTimeout(timer);
+      clearTimeout(idle);
+      idle = setTimeout(settle, 180);
+    }, { passive: true });
+    sec.querySelector('.df-serv-prev').onclick = function () { step(-1, true); };
+    sec.querySelector('.df-serv-next').onclick = function () { step(1, true); };
+    toggle.onclick = function () {
+      paused = toggle.classList.toggle('df-paused');
+      toggle.setAttribute('aria-label', (paused ? 'Reanudar' : 'Pausar') + ' carrusel de servicios');
+      schedule();
+    };
+
+    track.addEventListener('focusin', function (event) {
+      schedule();
+      if (!event.target.matches('a:focus-visible')) return;
+      var card = event.target.closest('.df-serv-card');
+      var index = Number(card.dataset.service);
+      track.scrollLeft = (total + index) * stride;
+      mark(index);
     });
-
-    // Hide legacy Formlabs nav elements (our header replaces them)
-    document.querySelectorAll(
-      'nav.global-styles--header, [class*="Header_header__WTZds"], ' +
-      '[class*="Drawer_backdrop"], [class*="Drawer_drawer__rBp"]'
-    ).forEach(function(el) { el.classList.add('df-hide-legacy'); });
-
-    // Hide broken images — but NEVER touch images inside our own header/sections
-    document.querySelectorAll('img:not(#df-header img):not(#df-sectors-section img):not(#df-servicios-section img):not(#df-tecnologias-fab img):not(#df-materiales img)').forEach(function(img) {
-      img.addEventListener('error', function() { this.style.display = 'none'; });
-      if (img.complete && img.naturalWidth === 0) img.style.display = 'none';
+    track.addEventListener('focusout', function () { setTimeout(schedule, 0); });
+    track.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+    track.addEventListener('pointerleave', function () { hovering = false; schedule(); });
+    track.addEventListener('pointerdown', function (e) {
+      clearTimeout(timer);
+      if (e.button !== 0 || e.pointerType !== 'mouse' || e.target.closest('a')) return;
+      drag = { id: e.pointerId, x: e.clientX, left: track.scrollLeft };
+      track.setPointerCapture(e.pointerId);
+      track.classList.add('df-dragging');
     });
-
-    // Remove "Buy Now", "Shop All" link buttons
-    document.querySelectorAll('a, button').forEach(function(el) {
-      var txt = el.textContent.trim().toLowerCase();
-      if (txt === 'buy now' || txt === 'shop all' || txt === 'shop now') {
-        el.style.display = 'none';
+    track.addEventListener('pointermove', function (e) {
+      if (drag && drag.id === e.pointerId) track.scrollLeft = drag.left + drag.x - e.clientX;
+    });
+    function release() {
+      if (drag) {
+        clearTimeout(idle);
+        idle = setTimeout(settle, 180);
       }
-    });
+      drag = null;
+      track.classList.remove('df-dragging');
+      schedule();
+    }
+    track.addEventListener('lostpointercapture', release);
+    track.addEventListener('pointerup', release);
+    track.addEventListener('pointercancel', release);
+    if (catalogMotion.addEventListener) catalogMotion.addEventListener('change', schedule);
+    whenVisible(track, function (show) { visible = show; schedule(); });
   }
 
-  /* ─────────────────────────────────────────────────────────
-     6. INJECT — Tecnologías de fabricación  (dark, 2 cards)
-  ───────────────────────────────────────────────────────── */
   function injectTecnologiasFab() {
     if (document.getElementById('df-tecnologias-fab')) return;
     var anchor = document.getElementById('df-servicios-section');
@@ -445,115 +352,87 @@
   function injectMateriales() {
     if (document.getElementById('df-materiales')) return;
     var anchor = document.getElementById('df-tecnologias-fab');
-    var vecPfx = 'Resources-Img-Vid/Vectores/';
-
-    var sec = document.createElement('div');
+    var sec = document.createElement('section');
     sec.id = 'df-materiales';
+    sec.setAttribute('aria-labelledby', 'df-mat-heading');
     sec.innerHTML =
       '<div class="df-mat-inner">'
       + '<div class="df-mat-header">'
-      +   '<h2>Materiales y <span>aplicaciones reales</span></h2>'
-      +   '<p>Elige la tecnolog' + String.fromCharCode(237) + 'a y selecciona un material para explorar sus propiedades y aplicaciones industriales.</p>'
+      +   '<h2 id="df-mat-heading">Materiales y <span>aplicaciones reales</span></h2>'
+      +   '<p>Elige la tecnología y selecciona un material para explorar sus propiedades y aplicaciones industriales.</p>'
       + '</div>'
       + '<div class="df-mat-tech-wrap">'
-      +   '<div class="df-tech-switch" id="df-tech-switch">'
-      +     '<button class="df-tech-btn df-tech-active" data-tech="3d">Impresi' + String.fromCharCode(243) + 'n 3D</button>'
-      +     '<button class="df-tech-btn" data-tech="iny">Inyecci' + String.fromCharCode(243) + 'n de pl' + String.fromCharCode(225) + 'stico</button>'
+      +   '<div class="df-tech-switch" id="df-tech-switch" role="group" aria-label="Tecnología">'
+      +     '<button type="button" class="df-tech-btn" data-tech="3d" aria-controls="df-mat-chips">Impresión 3D</button>'
+      +     '<button type="button" class="df-tech-btn" data-tech="iny" aria-controls="df-mat-chips">Inyección de plástico</button>'
       +   '</div>'
       + '</div>'
-      + '<div class="df-chip-bar" id="df-mat-chips"></div>'
-      + '<div class="df-mat-panel" id="df-mat-panel"></div>'
+      + '<div class="df-chip-bar" id="df-mat-chips" role="group" aria-label="Material"></div>'
+      + '<div class="df-mat-panel" id="df-mat-panel" role="region" aria-labelledby="df-mat-title"></div>'
       + '</div>';
-
     if (anchor) anchor.insertAdjacentElement('afterend', sec);
     else document.body.appendChild(sec);
 
-    var currentTech = '3d';
-    var currentMat = Object.keys(matData3D)[0];
+    var tech = sec.querySelector('#df-tech-switch');
+    var chips = sec.querySelector('#df-mat-chips');
+    var panel = sec.querySelector('#df-mat-panel');
+    var catalogs = { '3d': matData3D, iny: matDataIny };
+    var chosen = { '3d': 'PLA', iny: 'ABS' };
 
-    function renderChips(animate) {
-      var data = currentTech === '3d' ? matData3D : matDataIny;
-      var keys = Object.keys(data);
-      currentMat = keys[0];
-      var bar = document.getElementById('df-mat-chips');
-      if (!bar) return;
-
-      if (animate) {
-        // Fade out chips, swap, fade in
-        bar.style.opacity = '0';
-        bar.style.transform = 'translateY(-6px)';
-        bar.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
-        setTimeout(function() {
-          bar.innerHTML = keys.map(function(k, i) {
-            return '<button class="df-chip' + (i === 0 ? ' df-chip-active' : '') + '" data-mat="' + k + '">' + k + '</button>';
-          }).join('');
-          attachChipEvents(bar);
-          bar.style.opacity = '1';
-          bar.style.transform = 'translateY(0)';
-          renderPanel(true);
-        }, 180);
-      } else {
-        bar.innerHTML = keys.map(function(k, i) {
-          return '<button class="df-chip' + (i === 0 ? ' df-chip-active' : '') + '" data-mat="' + k + '">' + k + '</button>';
-        }).join('');
-        attachChipEvents(bar);
-        renderPanel(false);
-      }
-    }
-
-    function attachChipEvents(bar) {
-      bar.querySelectorAll('.df-chip').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          if (btn.classList.contains('df-chip-active')) return;
-          bar.querySelectorAll('.df-chip').forEach(function(b) { b.classList.remove('df-chip-active'); });
-          btn.classList.add('df-chip-active');
-          currentMat = btn.getAttribute('data-mat');
-          renderPanel(true);
-        });
+    function select(group, key, value) {
+      var activeClass = key === 'tech' ? 'df-tech-active' : 'df-chip-active';
+      group.querySelectorAll('button').forEach(function (btn) {
+        var active = btn.dataset[key] === value;
+        btn.classList.toggle(activeClass, active);
+        btn.setAttribute('aria-pressed', String(active));
       });
     }
 
-    function renderPanel(animate) {
-      var data = currentTech === '3d' ? matData3D : matDataIny;
-      var panel = document.getElementById('df-mat-panel');
-      if (!panel || !data[currentMat]) return;
-      if (animate) {
-        // Fade out + slide up, then swap content
-        panel.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
-        panel.style.opacity = '0';
-        panel.style.transform = 'translateY(8px)';
-        setTimeout(function() {
-          panel.innerHTML = buildMatPanel(data[currentMat], vecPfx);
-          panel.style.transform = 'translateY(-8px)';
-          // Force reflow
-          panel.offsetHeight; // eslint-disable-line no-unused-expressions
-          panel.style.transition = 'opacity 0.22s ease, transform 0.22s ease';
-          panel.style.opacity = '1';
-          panel.style.transform = 'translateY(0)';
-        }, 200);
-      } else {
-        panel.innerHTML = buildMatPanel(data[currentMat], vecPfx);
-        panel.style.opacity = '1';
-        panel.style.transform = 'translateY(0)';
+    // Commit data and controls synchronously even when several selections overlap.
+    function material(key) {
+      var type = tech.dataset.current;
+      chosen[type] = key;
+      select(chips, 'mat', key);
+      panel.innerHTML = buildMatPanel(catalogs[type][key]);
+      var photo = panel.querySelector('img');
+      if (photo && !photo.complete) {
+        photo.addEventListener('load', function () { photo.classList.add('df-photo-ready'); }, { once: true });
       }
     }
+    function technology(type) {
+      tech.dataset.current = type;
+      select(tech, 'tech', type);
+      chips.innerHTML = Object.keys(catalogs[type]).map(function (key) {
+        return '<button type="button" class="df-chip" aria-controls="df-mat-panel" data-mat="' + key + '">' + key + '</button>';
+      }).join('');
+      material(chosen[type]);
+    }
 
-    var sw = document.getElementById('df-tech-switch');
-    if (sw) {
-      sw.querySelectorAll('.df-tech-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          if (btn.classList.contains('df-tech-active')) return;
-          sw.querySelectorAll('.df-tech-btn').forEach(function(b) { b.classList.remove('df-tech-active'); });
-          btn.classList.add('df-tech-active');
-          currentTech = btn.getAttribute('data-tech');
-          renderChips(true);
-        });
+    function bind(group, change, key) {
+      group.addEventListener('click', function (e) {
+        var button = e.target.closest('button');
+        if (button && button.getAttribute('aria-pressed') !== 'true') change(button.dataset[key]);
+      });
+      group.addEventListener('keydown', function (e) {
+        if (e.altKey || e.metaKey || e.ctrlKey) return;
+        var items = Array.from(group.children);
+        var i = items.indexOf(e.target);
+        if (e.key === 'ArrowRight') i = (i + 1) % items.length;
+        else if (e.key === 'ArrowLeft') i = (i + items.length - 1) % items.length;
+        else if (e.key === 'Home') i = 0;
+        else if (e.key === 'End') i = items.length - 1;
+        else return;
+        e.preventDefault();
+        items[i].focus();
+        items[i].click();
       });
     }
-    renderChips(false);
+    bind(tech, technology, 'tech');
+    bind(chips, material, 'mat');
+    technology('3d');
   }
 
-  function buildMatPanel(d, vecPfx) {
+  function buildMatPanel(d) {
     var adv = (d.adv || []).map(function(a) { return '<li>' + a + '</li>'; }).join('');
     var apps = (d.apps || []).map(function(a) { return '<li>' + a + '</li>'; }).join('');
     var imgHtml = d.img
@@ -566,7 +445,7 @@
       + '</div>'
       + '<div class="df-mat-right">'
       + '<span class="df-mat-tag">' + d.tag + '</span>'
-      + '<div class="df-mat-title">' + d.title + '</div>'
+      + '<div class="df-mat-title" id="df-mat-title" role="heading" aria-level="3">' + d.title + '</div>'
       + '<p class="df-mat-desc">' + d.desc + '</p>'
       + '<div class="df-mat-cols">'
       + '<div><div class="df-mat-col-label">Ventajas</div><ul class="df-mat-adv">' + adv + '</ul></div>'
@@ -624,39 +503,56 @@
       toggle.setAttribute('aria-label', (paused ? 'Reanudar' : 'Pausar') + ' carrusel de clientes');
     });
 
-    // Seek the CSS animation itself, so swiping and resuming never fight a scroll offset.
+    // Seek the same CSS timeline for keyboard focus and dragging, avoiding jumps on resume.
     function loop() {
       return track.getAnimations && track.getAnimations()[0];
     }
-    track.addEventListener('focusin', function(event) {
+    whenVisible(track.parentElement, function (visible) {
+      track.classList.toggle('df-out-of-view', !visible);
+    });
+    track.addEventListener('focusin', function (event) {
       var animation = loop();
       if (!animation || !event.target.matches(':focus-visible')) return;
+      track.classList.add('df-reading');
       var card = event.target.getBoundingClientRect();
       var viewport = track.parentElement.getBoundingClientRect();
       if (card.left < viewport.left || card.right > viewport.right) {
-        animation.currentTime = animation.effect.getTiming().duration *
-          event.target.offsetLeft / track.offsetWidth;
+        var full = track.getBoundingClientRect();
+        var offset = card.left - full.left - Math.max(0, (viewport.width - card.width) / 2);
+        animation.currentTime = animation.effect.getTiming().duration * Math.max(0,offset) / full.width;
       }
     });
-    var swipe;
-    track.addEventListener('touchstart', function(e) {
+    track.addEventListener('focusout', function () { track.classList.remove('df-reading'); });
+    var swipe, dragged, resume;
+    track.addEventListener('pointerdown', function (e) {
       var animation = loop();
-      if (!animation || e.touches.length !== 1) return;
+      dragged = false;
+      if (!animation || !e.isPrimary || e.button !== 0) return;
+      clearTimeout(resume);
       track.classList.add('df-swiping');
-      swipe = { x: e.touches[0].clientX, start: animation.currentTime, animation: animation };
-    }, { passive: true });
-    track.addEventListener('touchmove', function(e) {
-      if (!swipe || e.touches.length !== 1) return;
-      var duration = swipe.animation.effect.getTiming().duration;
-      var delta = (swipe.x - e.touches[0].clientX) / track.offsetWidth;
-      swipe.animation.currentTime = ((swipe.start + delta * duration) % duration + duration) % duration;
-    }, { passive: true });
-    function finishSwipe() {
+      swipe = { id: e.pointerId, x: e.clientX, start: animation.currentTime, animation: animation,
+        duration: animation.effect.getTiming().duration, width: track.offsetWidth };
+    });
+    track.addEventListener('pointermove', function (e) {
+      if (!swipe || swipe.id !== e.pointerId) return;
+      var distance = swipe.x - e.clientX;
+      if (!dragged && Math.abs(distance) < 6) return;
+      if (!dragged) track.setPointerCapture(e.pointerId);
+      dragged = true;
+      var time = swipe.start + distance * swipe.duration / swipe.width;
+      swipe.animation.currentTime = ((time % swipe.duration) + swipe.duration) % swipe.duration;
+    });
+    function finishSwipe(e) {
+      if (!swipe || e.pointerId !== swipe.id) return;
       swipe = null;
-      track.classList.remove('df-swiping');
+      resume = setTimeout(function () { track.classList.remove('df-swiping'); }, dragged ? 1100 : 0);
     }
-    track.addEventListener('touchend', finishSwipe);
-    track.addEventListener('touchcancel', finishSwipe);
+    track.addEventListener('pointerup', finishSwipe);
+    track.addEventListener('pointercancel', finishSwipe);
+    track.addEventListener('lostpointercapture', finishSwipe);
+    track.addEventListener('pointerleave', function (e) { if (!dragged) finishSwipe(e); });
+    track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    track.addEventListener('click', function (e) { if (dragged && e.detail) e.preventDefault(); }, true);
   }
 
   // Stacked contours follow the three layers of the Dualform mark.
@@ -675,9 +571,7 @@
     return '<svg class="df-quote-layers" viewBox="0 0 370 390" aria-hidden="true" fill="none" stroke="currentColor">' + lines + '</svg>';
   }
 
-  /* ─────────────────────────────────────────────────────────
-     9. INJECT — CTA Contacto (dark)
-  ───────────────────────────────────────────────────────── */
+
   function injectCTA() {
     if (document.getElementById('df-cta-contact')) return;
     var anchor = document.getElementById('df-nuestras-tech');
@@ -722,10 +616,6 @@
   function replaceFooter() {
     if (document.getElementById('df-footer')) return;
 
-    // Hide old footer
-    document.querySelectorAll('footer:not(#df-footer), [class*="Footer_footer"]:not(#df-footer)').forEach(function(f){
-      f.classList.add('df-hide-legacy');
-    });
 
     var ftPfx = getSiteRoot();
 
@@ -751,14 +641,14 @@
         +'<div class="df-ft-col"><h4>Servicios</h4><ul>'
           +'<li><a href="'+ftPfx+'impresion-3d/">Impresi\u00f3n 3D</a></li>'
           +'<li><a href="'+ftPfx+'inyeccion-de-plastico/">Inyecci\u00f3n de pl\u00e1stico</a></li>'
-          +'<li><a href="'+ftPfx+'servicios/">Dise\u00f1o 3D</a></li>'
-          +'<li><a href="'+ftPfx+'servicios/">Prototipado r\u00e1pido</a></li>'
+          +'<li><a href="'+ftPfx+'servicios/#diseno-cad">Dise\u00f1o 3D</a></li>'
+          +'<li><a href="'+ftPfx+'servicios/#prototipado-rapido">Prototipado r\u00e1pido</a></li>'
         +'</ul></div>'
         +'<div class="df-ft-col"><h4>Aplicaciones</h4><ul>'
-          +'<li><a href="'+ftPfx+'aplicaciones/">Prototipado r\u00e1pido</a></li>'
-          +'<li><a href="'+ftPfx+'aplicaciones/">Piezas de uso final</a></li>'
-          +'<li><a href="'+ftPfx+'industria/">Ingenier\u00eda</a></li>'
-          +'<li><a href="'+ftPfx+'industria/">Fabricaci\u00f3n</a></li>'
+          +'<li><a href="'+ftPfx+'aplicaciones/#prototipos">Prototipado r\u00e1pido</a></li>'
+          +'<li><a href="'+ftPfx+'aplicaciones/#uso-final">Piezas de uso final</a></li>'
+          +'<li><a href="'+ftPfx+'industria/#ingenieria">Ingenier\u00eda</a></li>'
+          +'<li><a href="'+ftPfx+'industria/#fabricacion">Fabricaci\u00f3n</a></li>'
         +'</ul></div>'
         +'<div class="df-ft-col"><h4>Contacto</h4><ul>'
           +'<li><a href="'+ftPfx+'contacto/">Solicitar cotizaci\u00f3n</a></li>'
@@ -778,104 +668,11 @@
       +'</div>'
     +'</div>';
 
-    // Insert after CTA or before end of body
-    var ctaSec = document.getElementById('df-cta-contact');
-    if (ctaSec) ctaSec.insertAdjacentElement('afterend', footer);
-    else document.body.appendChild(footer);
+
+    document.body.appendChild(footer);
   }
 
-  /* ─────────────────────────────────────────────────────────
-     SURGICAL LEGACY HIDE — only specific known sections
-  ───────────────────────────────────────────────────────── */
-
-  // IDs of known legacy Formlabs sections to always hide
-  var LEGACY_SECTION_IDS = [
-    'news', 'us-news', 'eu-uk-global-news', 'de-ch-news', 'fr-news',
-    'it-news', 'es-latam-news', 'cn-news', 'jp-news', 'kr-news',
-    'us-featured-products', 'eu-featured-products', 'uk-featured-products',
-    'de-featured-products', 'ch-featured-products', 'fr-featured-products',
-    'it-featured-products', 'es-featured-products', 'global-latam-apac-featured-products',
-    'localpromo', 'materials'
-  ];
-
-  function sweepLegacy() {
-    // ── 1. Hide specific known legacy section IDs ──────────────────────────
-    LEGACY_SECTION_IDS.forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el && (!el.id || el.id.indexOf('df-') !== 0)) {
-        el.classList.add('df-hide-legacy');
-      }
-    });
-
-    // ── 2. Hide by known Formlabs class names (section-level only) ─────────
-    var SECTION_SELECTORS = [
-      '[class*="NewsSection_main"]',
-      '[class*="ProductsSection_wrapper"]',
-      '[class*="IndustrySection_wrapper"]',
-      '[class*="GetInTouchSection_wrapper"]',
-      '[class*="MediaTextSection_section-wrapper"]',
-      '[class*="IndustrySection_wrapper"]',
-      'section[data-sticky-menu-theme][class*="IndustrySection"]',
-      'section[data-sticky-menu-theme][class*="GetInTouch"]'
-    ];
-    SECTION_SELECTORS.forEach(function(sel) {
-      try {
-        document.querySelectorAll(sel).forEach(function(el) {
-          if (el.id && el.id.indexOf('df-') === 0) return;
-          if (el.closest && el.closest('#df-footer, #df-servicios-section, #df-tecnologias-fab, #df-materiales, #df-nuestras-tech, #df-cta-contact, #df-sectors-section')) return;
-          el.classList.add('df-hide-legacy');
-        });
-      } catch(e) {}
-    });
-
-    // ── 3. Hide old Formlabs footer ────────────────────────────────────────
-    document.querySelectorAll('footer:not(#df-footer)').forEach(function(f) {
-      f.classList.add('df-hide-legacy');
-    });
-    document.querySelectorAll('[class*="GlobalFooter"], [class*="Footer_footer__vpzPu"]').forEach(function(f) {
-      if (f.id !== 'df-footer' && !f.closest('#df-footer')) f.classList.add('df-hide-legacy');
-    });
-
-    // ── 4. Hide legacy hero buttons / buy links ────────────────────────────
-    document.querySelectorAll('a').forEach(function(a) {
-      var t = a.textContent.trim().toLowerCase();
-      if (t === 'buy now' || t === 'shop all' || t === 'shop now' ||
-          t === 'contact sales' || t === 'explore 3d printers') {
-        a.style.display = 'none';
-      }
-    });
-
-    // ── 5. Hide broken images ──────────────────────────────────────────────
-    document.querySelectorAll('img').forEach(function(img) {
-      if (img.complete && img.naturalWidth === 0) img.style.display = 'none';
-      if (!img._dfErrBound) {
-        img._dfErrBound = true;
-        img.addEventListener('error', function() { img.style.display = 'none'; });
-      }
-    });
-
-    // ── 6. Hide featured products wrapper (has Buy Now cards) ─────────────
-    var fp = document.getElementById('featured-products');
-    if (fp) fp.classList.add('df-hide-legacy');
-
-    // ── 7. Hide legacy nav from Formlabs (our header replaces it) ─────────
-    document.querySelectorAll(
-      '[class*="Header_header__WTZds"], [class*="Drawer_drawer"], [class*="Drawer_backdrop"]'
-    ).forEach(function(el) {
-      el.classList.add('df-hide-legacy');
-    });
-  }
-
-
-  /* ─────────────────────────────────────────────────────────
-     RUN
-  ───────────────────────────────────────────────────────── */
   function run() {
-    fixDropdowns();
-    deactivateIndustryCards();
-    injectSectorsSection();
-    hideLegacySections();
-    sweepLegacy();
     injectServiciosSection();
     injectTecnologiasFab();
     injectMateriales();
@@ -883,35 +680,6 @@
     injectCTA();
     replaceFooter();
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
-  }
-
-  // Re-sweep after Next.js hydration renders late content
-  [300, 800, 1500, 3000].forEach(function(ms) {
-    setTimeout(function() {
-      sweepLegacy();
-      injectSectorsSection();
-    }, ms);
-  });
-
-  // MutationObserver: catch any section added dynamically after load
-  var observer = new MutationObserver(function(mutations) {
-    var needsSweep = false;
-    mutations.forEach(function(m) {
-      m.addedNodes.forEach(function(n) {
-        if (n.nodeType === 1) needsSweep = true;
-      });
-    });
-    if (needsSweep) sweepLegacy();
-  });
-
-  observer.observe(document.body, { childList: true, subtree: true });
-
-  // Stop observing after 10 seconds (page is stable by then)
-  setTimeout(function() { observer.disconnect(); }, 10000);
-
-})();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+}());

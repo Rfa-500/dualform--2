@@ -10,6 +10,7 @@
 
   if (stage && hero) {
     var warehouse = hero.querySelector('.df-hero-bg-img');
+    var light = hero.querySelector('.df-bay-light');
     var object = stage.querySelector('.df-machine-object');
     var controls = stage.querySelector('.df-machine-controls');
     var points = Array.from(stage.querySelectorAll('.df-machine-point'));
@@ -24,7 +25,7 @@
     var texture = new Image();
     texture.src = stage.querySelector('.df-machine-panel image').getAttribute('href');
     var layers = Array.from(stage.querySelectorAll('.df-machine-rig img')).concat(texture);
-    Promise.all(layers.map(function (img) { return img.decode(); })).then(function () {
+    Promise.all(layers.map(function (img) { return img.decode ? img.decode() : Promise.reject(); })).then(function () {
       stage.classList.add('df-parts-ready');
       controls.hidden = false;
     }).catch(function () { /* Keep the static fallback. */ });
@@ -100,6 +101,7 @@
     var lastTime = 0;
     var x = 0, y = 0, targetX = 0, targetY = 0;
     function paint() {
+      if (light) light.style.transform = 'translate3d(' + (x*24).toFixed(2) + '%, ' + (y*16).toFixed(2) + '%, 0) skew(-20deg)';
       if (warehouse) {
         warehouse.style.setProperty('--bay-x', (-x * 10).toFixed(1) + 'px');
         warehouse.style.setProperty('--bay-y', (-y * 5).toFixed(1) + 'px');
@@ -143,8 +145,28 @@
     }, { passive: true });
     hero.addEventListener('pointerleave', function () { aim(0, 0); });
     hero.addEventListener('pointercancel', reset);
-    motion.addEventListener('change', reset);
-    pointer.addEventListener('change', reset);
+    if (motion.addEventListener) {
+      motion.addEventListener('change', reset);
+      pointer.addEventListener('change', reset);
+    }
+    // Short, natural depth on touch screens. Never capture or change the page scroll.
+    var sceneFrame = 0;
+    function drift() {
+      if (!warehouse || sceneFrame) return;
+      sceneFrame = requestAnimationFrame(function () {
+        sceneFrame = 0;
+        var delta = motion.matches || pointer.matches ? 0 : Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight));
+        warehouse.style.setProperty('--scroll-push', (1.035 + delta * .045).toFixed(4));
+      });
+    }
+    if ('IntersectionObserver' in window && warehouse) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          drift();
+          window.addEventListener('scroll', drift, {passive:true});
+        } else window.removeEventListener('scroll', drift);
+      }).observe(hero);
+    }
     window.addEventListener('blur', reset);
     document.addEventListener('visibilitychange', function () { if (document.hidden) reset(); });
   }
@@ -173,7 +195,7 @@
     document.querySelectorAll('.df-serv-header, .df-tf-header, .df-mat-header, .df-clientes-header, .df-cta-inner').forEach(function (section) {
       observer.observe(section);
     });
-    motion.addEventListener('change', function () {
+    if (motion.addEventListener) motion.addEventListener('change', function () {
       if (motion.matches) observer.disconnect();
     });
   }
