@@ -4,6 +4,14 @@
     var message = document.getElementById('form-success');
     if (!form || !message) return;
 
+    // Only match known form options. Keep a choice made before navigating back.
+    var requested = new URLSearchParams(location.search).get('servicio');
+    var select = form.elements.namedItem('servicio');
+    if (requested && select && !select.value) {
+      var option = Array.from(select.options).find(function(item) { return item.dataset.key === requested; });
+      if (option) option.selected = true;
+    }
+
     var sending = false;
     form.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -44,6 +52,9 @@
         message.innerHTML = '<h3 style="margin-bottom:8px;">No se pudo enviar la solicitud</h3><p>No se pudo enviar la solicitud. Intenta nuevamente o escríbenos a <a href="mailto:Dualformindustries@gmail.com" style="color:#E8521A;">Dualformindustries@gmail.com</a>.</p>';
       })
       .finally(function() {
+        if (message.getBoundingClientRect().top < 100) {
+          message.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        }
         sending = false;
         form.removeAttribute('aria-busy');
         if (submitBtn) {

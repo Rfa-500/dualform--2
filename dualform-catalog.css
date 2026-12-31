@@ -1,0 +1,177 @@
+/* Service rail. Keep one full card and a glimpse of the next on touch screens. */
+.df-home #df-servicios-section {
+  --rail-gutter:max(40px,calc((100% - 1216px) / 2));
+  --catalog-curve:cubic-bezier(.2,.76,.24,1);
+}
+.df-home #df-servicios-section .df-serv-track-wrap {
+  max-width:1512px;
+  margin-inline:auto;
+}
+.df-home #df-servicios-section .df-serv-track {
+  padding:8px var(--rail-gutter) 22px;
+  scroll-padding-inline:var(--rail-gutter);
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-inline:contain;
+  overflow-y:hidden;
+}
+.df-home #df-servicios-section .df-serv-track.df-dragging { scroll-snap-type:none; cursor:grabbing; }
+.df-home #df-servicios-section .df-serv-card {
+  box-sizing:border-box;
+  flex:0 0 350px;
+  border-radius:18px;
+  transition:transform .42s var(--catalog-curve),box-shadow .42s,border-color .32s;
+}
+.df-home #df-servicios-section .df-serv-card .df-serv-card-img {
+  height:226px;
+  background:#eff2f5;
+}
+.df-home #df-servicios-section [data-service="0"] .df-serv-card-img { background:#292929; }
+.df-home #df-servicios-section .df-serv-card-img .df-serv-real-img { transition:transform .72s var(--catalog-curve); }
+.df-home #df-servicios-section :is([data-service="0"],[data-service="1"]) .df-serv-real-img { object-fit:contain; }
+.df-home #df-servicios-section .df-serv-card-body { padding:23px 24px 15px; }
+.df-home #df-servicios-section .df-serv-card-body h3 { line-height:1.28; font-size:20px; letter-spacing:-.035em; }
+.df-home #df-servicios-section .df-serv-card-body p { font-size:14px; line-height:1.6; margin-bottom:14px; }
+.df-home #df-servicios-section .df-serv-card-link {
+  min-height:44px; gap:10px; font-size:14px; font-weight:730; color:#ae370e;
+}
+.df-home #df-servicios-section .df-serv-card-link svg { transition:transform .38s var(--catalog-curve); }
+.df-home #df-servicios-section .df-serv-card:is(:hover,:focus-within) .df-serv-card-link svg { transform:translateX(5px); }
+.df-home #df-servicios-section .df-serv-tools {
+  display:flex; align-items:center; gap:10px; max-width:1296px;
+  padding:0 40px; margin-inline:auto; box-sizing:border-box;
+}
+.df-serv-count { font-size:13px; color:#677485; letter-spacing:.04em; font-weight:620; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.df-serv-count strong { color:var(--home-ink); font-weight:800; }
+.df-serv-line { height:2px; flex:1; margin-inline:8px; background:#e1e6eb; }
+.df-serv-line::before {
+  content:""; display:block; height:100%; background:var(--home-orange);
+  transform-origin:left; transform:scaleX(var(--progress,.1667)); transition:transform .46s var(--catalog-curve);
+}
+.df-serv-status { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+.df-home #df-servicios-section .df-serv-tools button {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid #cfd7de; padding:0; cursor:pointer; color:var(--home-ink);
+  background:#fff; transition:background-color .28s,color .28s,transform .28s;
+}
+.df-home #df-servicios-section .df-serv-tools button:is(:hover,:focus-visible) {
+  background:var(--home-ink); color:white; border-color:var(--home-ink);
+}
+.df-serv-tools svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.df-serv-tools .df-serv-toggle svg { stroke:none; fill:currentColor; width:15px; }
+.df-serv-tools .df-serv-prev svg { transform:rotate(180deg); }
+.df-serv-toggle:not(.df-paused) path:last-child,.df-serv-toggle.df-paused path:first-child { display:none; }
+.df-home #df-servicios-section .df-serv-tools button:active,
+.df-home #df-nuestras-tech .df-logo-toggle:active { transform:scale(.94); }
+
+/* A single moving plate connects both processes. Material details update immediately. */
+.df-home #df-materiales .df-mat-inner { max-width:1216px; }
+.df-home #df-materiales .df-mat-tech-wrap { justify-content:flex-start; }
+.df-home #df-materiales .df-tech-switch {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); position:relative;
+  background:#eef1f4; isolation:isolate;
+}
+.df-home #df-materiales .df-tech-switch::before {
+  content:""; position:absolute; inset:4px auto 4px 4px; width:calc(50% - 4px);
+  background:white; border-radius:7px; box-shadow:0 2px 5px #1b304717,0 0 0 1px #1b304709;
+  transition:transform .38s cubic-bezier(.22,.78,.19,1); z-index:-1;
+}
+.df-home #df-materiales .df-tech-switch[data-current="iny"]::before { transform:translateX(100%); }
+.df-home #df-materiales .df-tech-btn {
+  border:none; background:transparent; box-shadow:none; min-height:44px; padding:9px 18px;
+  color:#526174; font-weight:640; transition:color .2s;
+}
+.df-home #df-materiales .df-tech-btn:is(.df-tech-active,:hover) { background:transparent; color:var(--home-ink); box-shadow:none; }
+.df-home #df-materiales .df-chip-bar { justify-content:flex-start; will-change:auto; margin-bottom:22px; }
+.df-home #df-materiales .df-chip {
+  min-height:40px; padding:7px 16px; font-size:13.5px; font-weight:650; color:#394859;
+  border:1px solid var(--home-line); transition:color .26s,transform .26s,border-color .26s,background-color .26s;
+}
+.df-home #df-materiales .df-chip:is(.df-chip-active,:hover) {
+  background:#fff5f0; border-color:#cc541f; color:#ab370e; box-shadow:none;
+}
+.df-home #df-materiales .df-chip:active { transform:scale(.97); }
+.df-home :is(#df-materiales,#df-servicios-section,#df-nuestras-tech) :is(button,a):focus-visible {
+  outline:2px solid #b23d13; outline-offset:3px;
+}
+.df-home #df-materiales .df-mat-panel {
+  will-change:auto; grid-template-columns:minmax(0,40%) minmax(0,1fr);
+  gap:clamp(24px,3vw,46px); padding:clamp(18px,2vw,32px); align-items:stretch;
+  border-radius:19px;
+}
+.df-home #df-materiales .df-mat-right { align-self:center; padding-block:6px; }
+.df-home #df-materiales .df-mat-img {
+  min-height:315px; height:100%; border:none; background:#eff2f5; position:relative;
+}
+.df-home #df-materiales .df-mat-photo { position:absolute; inset:0; }
+.df-home #df-materiales .df-mat-title { font-size:clamp(21px,2vw,28px); line-height:1.23; font-weight:760; text-wrap:balance; }
+.df-home #df-materiales .df-mat-desc { font-size:15px; line-height:1.58; color:var(--home-muted); }
+.df-home #df-materiales .df-mat-tag {
+  color:#a4360d; border-radius:6px; font-weight:690; padding:5px 9px; margin-bottom:12px;
+}
+.df-home #df-materiales .df-mat-col-label { font-size:11px; letter-spacing:.09em; color:#4e5d6e; }
+.df-home #df-materiales :is(.df-mat-adv,.df-mat-apps) li { color:#324356; line-height:1.48; font-size:13.5px; padding-block:6px; }
+.df-home #df-materiales :is(.df-mat-adv,.df-mat-apps) li::before { margin-top:7px; }
+@media(min-width:1080px) {
+  .df-home #df-materiales .df-mat-inner { display:grid; grid-template-columns:1fr auto; column-gap:26px; }
+  .df-home #df-materiales .df-mat-tech-wrap { align-self:end; margin-bottom:32px; }
+  .df-home #df-materiales :is(.df-chip-bar,.df-mat-panel) { grid-column:1/-1; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .df-home #df-materiales .df-mat-right { animation:df-sheet-in .4s cubic-bezier(.2,.73,.23,1) both; }
+  .df-home #df-materiales .df-mat-photo { animation:df-sample-in .56s cubic-bezier(.22,.72,.17,1) both; }
+  .df-home #df-materiales .df-mat-photo.df-photo-ready { animation-name:df-sample-loaded; }
+  @keyframes df-sheet-in { from {opacity:.38; transform:translateY(9px)} }
+  @keyframes df-sample-in { from {opacity:.3; transform:scale(1.048)} }
+  @keyframes df-sample-loaded { from {opacity:.3; transform:scale(1.048)} }
+}
+.df-home #df-nuestras-tech .df-logos-track { position:relative; user-select:none; }
+.df-home #df-nuestras-tech .df-logos-track:is(.df-reading,.df-out-of-view) { animation-play-state:paused; }
+.df-home #df-nuestras-tech .df-logo-card { transition:transform .42s cubic-bezier(.2,.7,.25,1),box-shadow .32s,border-color .32s; }
+.df-home #df-nuestras-tech .df-logo-card:focus-visible { outline-offset:-4px; }
+.df-home #df-nuestras-tech .df-logo-card--dark:focus-visible { outline-color:#ff955b; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .df-home #df-nuestras-tech .df-logo-card:hover { transform:translateY(-3px); }
+}
+@media(max-width:960px) {
+  .df-home #df-materiales .df-mat-panel { grid-template-columns:1fr; gap:18px; }
+  .df-home #df-materiales .df-mat-cols { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .df-home #df-materiales .df-mat-img { min-height:0; height:clamp(200px,60vw,375px); }
+}
+@media(max-width:767px) {
+  .df-home #df-servicios-section { --rail-gutter:24px; }
+  .df-home #df-servicios-section .df-serv-track { gap:14px; }
+  .df-home #df-servicios-section .df-serv-card { flex-basis:min(326px,calc(100vw - 64px)); }
+  .df-home #df-servicios-section .df-serv-card .df-serv-card-img { height:clamp(170px,51vw,208px); }
+  .df-home #df-servicios-section .df-serv-card-body { padding:19px 18px 11px; }
+  .df-home #df-servicios-section .df-serv-card-body h3 { font-size:18px; }
+  .df-home #df-servicios-section .df-serv-tools { padding-inline:24px; gap:6px; }
+  .df-home #df-servicios-section .df-serv-line { margin-inline:4px; }
+  .df-home #df-servicios-section .df-serv-track-wrap:is(div)::before,
+  .df-home #df-servicios-section .df-serv-track-wrap:is(div)::after { width:12px; }
+  .df-home #df-materiales .df-mat-tech-wrap { margin-bottom:15px; }
+  .df-home #df-materiales .df-tech-switch { width:min(100%,400px); }
+  .df-home #df-materiales .df-tech-btn { font-size:clamp(12px,3.3vw,13.5px); white-space:normal; padding:7px 4px; }
+  .df-home #df-materiales .df-chip { padding-inline:7px; font-size:13px; min-width:44px; min-height:44px; }
+  .df-home #df-materiales .df-mat-right { padding:0 3px 5px; }
+  .df-home #df-materiales .df-chip-bar { gap:7px; margin-bottom:16px; }
+  .df-home #df-materiales .df-mat-panel { padding:12px; }
+  .df-home #df-materiales .df-mat-desc { font-size:14px; }
+  .df-home #df-materiales .df-mat-title { text-wrap:pretty; overflow-wrap:anywhere; }
+}
+@media(max-width:500px) {
+  .df-home #df-materiales .df-chip { flex-grow:1; }
+  .df-home #df-materiales .df-chip-bar:has([data-mat="PP"]) .df-chip:nth-child(-n+5) {
+    flex-basis:calc(20% - 6px); padding-inline:3px;
+  }
+  .df-home #df-materiales .df-mat-cols { grid-template-columns:1fr; gap:19px; }
+}
+@media(max-width:385px) {
+  .df-home #df-materiales .df-chip-bar:has([data-mat="PLA"]) .df-chip:nth-child(n+5) {
+    flex-basis:calc(50% - 4px);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .df-home #df-servicios-section .df-serv-tools .df-serv-toggle { display:none; }
+  .df-home #df-servicios-section .df-serv-card:is(:hover,:focus-within),
+  .df-home #df-servicios-section .df-serv-card:hover .df-serv-real-img { transform:none; }
+}

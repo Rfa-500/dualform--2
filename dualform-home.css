@@ -1,14 +1,16 @@
-/* Same hero structure and text; an independently moving machine layer. */
-.df-home #wrapper-4a907144-02ce-4afd-81eb-d25588b54ec5 { background: #fff; }
-.df-home #wrapper-4a907144-02ce-4afd-81eb-d25588b54ec5 :is(.TwelveColumnLayout_wrapper__OBqeh,.TwelveColumnLayout_content__2DAlM,.TwelveColumnLayoutInner_twelve-column-layout-inner__SZ9jd) {
-  min-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  max-width: none !important;
-  width: 100%;
-  overflow: visible !important;
-}
+body.df-home { margin: 0; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+:where(.df-home) *, :where(.df-home) *::before, :where(.df-home) *::after { box-sizing: border-box; }
+:where(.df-home h1, .df-home h2, .df-home h3, .df-home h4, .df-home p, .df-home ul) { margin: 0; padding: 0; }
+:where(.df-home button,.df-home input) { font: inherit; }
+.df-home main { display: flow-root; }
+.df-home .df-no-js { text-align: center; padding: 32px; }
+.df-home #df-home-hero .box_background { position: absolute; inset: 0; z-index: 0; }
+.df-home #df-home-hero .box_background::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.df-home #df-home-hero .df-hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.df-home #df-home-hero .df-hero-copy { position: relative; }
 .df-home #df-home-hero {
+  display: flex;
+  flex-direction: column;
   position: relative;
   isolation: isolate;
   min-height: clamp(730px,58vw,890px) !important;
@@ -23,14 +25,12 @@
   justify-content: flex-start !important;
   background: #f1f4f5;
 }
-/* The original two blank paragraph rows must not offset the title. */
-.df-home #df-home-hero > .TwelveColumnContentBlock_twelve-column-content-block__GVUJV { display: none !important; }
 .df-home #df-home-hero .box_background { overflow: hidden; }
 .df-home #df-home-hero .df-hero-bg-img { object-position: 58% 100%; opacity: 1; }
 .df-home #df-home-hero .box_background::after {
   background: linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.9) 30%, rgba(255,255,255,.45) 52%, rgba(247,250,252,.14) 80%), linear-gradient(0deg, rgba(234,239,242,.82), transparent 30%);
 }
-.df-home #df-home-hero .WhitePaperCta_layout__s91ex {
+.df-home #df-home-hero .df-hero-copy {
   width: 46%;
   max-width: 600px;
   display: block;
@@ -76,7 +76,7 @@
   color: var(--home-muted);
   margin: 25px 0 28px;
 }
-.df-home #df-home-hero .WhitePaperCta_wrapper__3qC_Y {
+.df-home #df-home-hero .df-hero-actions {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -253,7 +253,7 @@
 .df-home #df-sectors-section {
   position: relative;
   z-index: 4;
-  margin: -150px auto 52px;
+  margin: -150px auto 8px;
   width: calc(100% - 80px);
   max-width: 1400px;
   padding: 0;
@@ -271,7 +271,7 @@
 .df-home #df-sectors-section .df-sector-card:hover { box-shadow: none; background: transparent; transform: translateY(-2px); }
 .df-home #df-sectors-section .df-sector-icon { width: 32px; height: 32px; padding: 0; background: none; border: 0; box-shadow: none; filter: none; }
 .df-home #df-sectors-section .df-sector-icon img { filter: none; }
-.df-home #df-sectors-section .df-sector-name { color: #243243; font-size: 11px; font-weight: 650; line-height: 1.5; letter-spacing: -.02em; }
+.df-home #df-sectors-section .df-sector-name { color: #243243; font-size: 12px; font-weight: 650; line-height: 1.5; letter-spacing: -.02em; }
 
 /* Shared rhythm, type and restrained surfaces throughout this home. */
 .df-home :is(#df-servicios-section,#df-tecnologias-fab,#df-materiales,#df-nuestras-tech) { padding-top: 100px; padding-bottom: 100px; }
@@ -548,7 +548,7 @@
 }
 @media (max-width: 1100px) {
   .df-home #df-home-hero { padding: 155px 40px 150px !important; min-height: 0 !important; }
-  .df-home #df-home-hero .WhitePaperCta_layout__s91ex { width: 100%; max-width: 650px; }
+  .df-home #df-home-hero .df-hero-copy { width: 100%; max-width: 650px; }
   .df-home #df-home-hero .box_background::after { background: linear-gradient(165deg,rgba(255,255,255,.96) 12%,rgba(255,255,255,.78) 40%,rgba(255,255,255,.16) 70%,rgba(240,244,245,.82)); }
   .df-home #df-hero-title-injected h1 { font-size: 54px; }
   .df-home .df-hero-summary { max-width: 510px; }
@@ -558,33 +558,34 @@
   .df-home #df-sectors-section .df-sector-card { flex: 0 0 130px; }
 }
 @media (max-width: 767px) {
-  .df-home #df-home-hero { padding: 128px 24px 136px !important; }
+  .df-home #df-home-hero { padding: clamp(100px,13.2svh,118px) 22px 136px !important; }
   .df-home #df-hero-title-injected h1 { font-size: clamp(32px,9.1vw,51px); line-height: 1.15; letter-spacing: -.045em; }
   .df-home .df-hero-kicker { font-size: 9px; margin-bottom: 20px; gap: 15px; letter-spacing: .16em; }
   .df-home .df-hero-kicker::after { width: 30px; }
   .df-home .df-hero-summary { font-size: 14px; line-height: 1.7; max-width: 350px; margin: 20px 0 24px; }
-  .df-home #df-home-hero .WhitePaperCta_wrapper__3qC_Y { flex-wrap: nowrap; gap: 9px; }
-  .df-home #df-home-hero a.df-hero-cta { padding: 13px 14px; min-height: 47px; font-size: 11px; gap: 9px; border-radius: 9px; white-space: nowrap; flex: 1; }
+  .df-home #df-home-hero .df-hero-actions { flex-wrap: nowrap; gap: 9px; }
+  .df-home #df-home-hero a.df-hero-cta { padding: 12px 7px; min-height: 49px; font-size: clamp(12px,3.24vw,14px); gap: 7px; border-radius: 9px; white-space: nowrap; flex: 1; }
   .df-home #df-home-hero a.df-hero-cta svg { width: 12px; height: 12px; }
-  .df-home #df-home-hero .df-machine-stage { width: calc(100% + 32px); margin: 18px -16px 28px; }
+  .df-home #df-home-hero .df-machine-stage { width: calc(100% + 32px); margin: 12px -16px 28px; }
   .df-home #df-home-hero .df-hero-bg-img { object-position: 65% 100%; opacity: .8; }
   .df-home #df-home-hero .box_background::after { background: linear-gradient(180deg,#f9fafb 3%,rgba(255,255,255,.9) 48%,rgba(255,255,255,.12) 80%,rgba(239,243,245,.8)); }
   .df-home .df-machine-detail:not([hidden]) { width: max-content; max-width: 94%; gap: 2px; flex-direction: column; padding: 5px 12px; top: 92%; white-space: normal; text-align: center; }
-  .df-home .df-machine-detail-label { font-size: 11px; line-height: 1.35; }
-  .df-home .df-machine-detail-text { font-size: 10px; padding-left: 0; border-left: none; }
+  .df-home .df-machine-detail-label { font-size: 12px; line-height: 1.35; }
+  .df-home .df-machine-detail-text { font-size: 11.5px; padding-left: 0; border-left: none; }
   .df-home .df-machine-point span { width: 19px; height: 19px; box-shadow: 0 0 0 3px rgba(255,255,255,.27); }
   .df-home .df-machine-point span::before, .df-home .df-machine-point span::after { width: 9px; }
   .df-home .df-machine-point--clamp { left: 34%; width: 14%; }
   .df-home .df-machine-point--injection { left: 67%; width: 16%; }
-  .df-home #df-sectors-section { margin-top: -108px; margin-bottom: 40px; width: calc(100% - 32px); border-radius: 15px; }
-  .df-home #df-sectors-section .df-sectors-inner { padding: 21px 8px 8px; }
-  .df-home #df-sectors-section .df-sectors-label { font-size: 8px; margin-bottom: 18px; }
-  .df-home #df-sectors-section .df-sector-card { flex-basis: 108px; gap: 12px; }
-  .df-home #df-sectors-section .df-sector-name { font-size: 10px; }
+  .df-home #df-sectors-section { margin-top: -108px; margin-bottom: 0; width: calc(100% - 32px); border-radius: 15px; }
+  .df-home #df-sectors-section .df-sectors-inner { padding: 19px 8px 13px; }
+  .df-home #df-sectors-section .df-sectors-label { font-size: 10px; margin-bottom: 15px; }
+  .df-home #df-sectors-section .df-sector-card { flex-basis: 109px; gap: 10px; }
+  .df-home #df-sectors-section .df-sector-name { font-size: 11px; }
   .df-home #df-sectors-section .df-sector-icon { width: 28px; height: 28px; }
   .df-home :is(#df-servicios-section,#df-tecnologias-fab,#df-materiales,#df-nuestras-tech) { padding-top: 64px; padding-bottom: 64px; }
   .df-home :is(.df-serv-header,.df-tf-header,.df-mat-header,.df-clientes-header) { margin-bottom: 28px; }
-  .df-home #df-servicios-section .df-serv-header { padding: 0 24px; }
+  .df-home #df-servicios-section { padding-top: 54px; }
+  .df-home #df-servicios-section .df-serv-header { margin-bottom: 26px; padding: 0 22px; }
   .df-home #df-servicios-section .df-serv-header p { font-size: 14px; }
   .df-home #df-servicios-section .df-serv-track { padding-left: 24px; padding-right: 24px; }
   .df-home #df-servicios-section .df-serv-card { flex-basis: 285px; }
@@ -593,7 +594,7 @@
 }
 @media (max-width: 360px) {
   .df-home #df-home-hero { padding-left: 20px !important; padding-right: 20px !important; }
-  .df-home #df-home-hero a.df-hero-cta { font-size: 10px; padding: 12px 10px; }
+  .df-home #df-home-hero a.df-hero-cta { font-size: 11.5px; padding: 12px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .df-home *, .df-home *::before, .df-home *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; }
@@ -631,16 +632,16 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .df-home #df-home-hero .df-hero-bg-img {
-    transform: translate3d(var(--bay-x,0px),var(--bay-y,0px),0) scale(1.035);
+    transform: translate3d(var(--bay-x,0px),var(--bay-y,0px),0) scale(var(--scroll-push,1.035));
     animation: df-warehouse-arrive 1.65s cubic-bezier(.18,.68,.24,1);
   }
-  .df-home #df-home-hero :is(.df-hero-kicker,#df-hero-title-injected h1,.df-hero-summary,.WhitePaperCta_wrapper__3qC_Y) {
+  .df-home #df-home-hero :is(.df-hero-kicker,#df-hero-title-injected h1,.df-hero-summary,.df-hero-actions) {
     animation: df-home-reveal .74s cubic-bezier(.19,.73,.22,1) backwards;
     animation-delay: var(--intro,0ms);
   }
   .df-home #df-hero-title-injected h1 { --intro: 55ms; }
   .df-home .df-hero-summary { --intro: 110ms; }
-  .df-home .WhitePaperCta_wrapper__3qC_Y { --intro: 165ms; }
+  .df-home .df-hero-actions { --intro: 165ms; }
   .df-home .df-machine-point--clamp { --sequence: .25s; }
   .df-home .df-machine-point--control { --sequence: .4s; }
   .df-home .df-machine-point--injection { --sequence: .55s; }
@@ -654,4 +655,90 @@
     pointer-events: none;
     animation: df-point-ripple .95s ease-out calc(.32s + var(--sequence)) both;
   }
+}
+
+/* Daylight moves behind the machine. The warm reflections reuse the brand orange. */
+.df-bay-light {
+  position:absolute; pointer-events:none; top:-24%; left:34%; width:70%; height:148%;
+  background:linear-gradient(90deg,transparent 10%,#fff8 33%,#ffffff1a 38%,#ffffff7a 42%,transparent 62%);
+  transform:skew(-20deg); opacity:0; transition:opacity .6s;
+}
+.df-home #df-sectors-section .df-sector-card { pointer-events:auto; cursor:default; }
+.df-home #df-sectors-section .df-sectors-grid { scrollbar-width:none; overscroll-behavior-x:contain; }
+.df-home #df-sectors-section .df-sectors-grid::-webkit-scrollbar { display:none; }
+.df-sector-meter:not([hidden]) { position:relative; margin:3px 16px 0; height:2px; border-radius:2px; background:#e4e9ed; }
+.df-sector-meter::after { content:""; position:absolute; top:0; left:var(--df-offset); width:var(--df-thumb); height:100%; border-radius:inherit; background:#dc511d; }
+.df-home #df-cta-contact .df-quote-layers { width:auto; aspect-ratio: 370/390; }
+.df-home #df-cta-contact .df-quote-layers > g { transition:translate .68s var(--df-ease); }
+.df-home #df-tecnologias-fab .df-tf-header p { max-width:44ch; text-wrap:balance; }
+.df-home #df-cta-contact .df-cta-chips a { min-height:44px; }
+.df-home #df-tecnologias-fab .df-tf-btn { padding-inline:21px; min-height:48px; }
+@keyframes df-trace { from { stroke-dashoffset: 95; } to { stroke-dashoffset:0; } }
+@keyframes df-test-stroke { 0% { transform:translateX(0); } 44% { transform:translateX(-54%); } 72% { transform:translateX(-33%); } 100% { transform:translateX(-42%); } }
+@keyframes df-ink { from { stroke-dashoffset:860; } to {stroke-dashoffset:0; } }
+@keyframes df-lift { from { translate:0 12px; opacity:.4; } }
+@media (prefers-reduced-motion:no-preference) {
+  .df-home #df-cta-contact .df-quote-layers.df-arrived path:first-child { stroke-dasharray:860; animation: df-ink 1.34s var(--df-ease) backwards; }
+  .df-home #df-cta-contact .df-quote-layers.df-arrived g:nth-child(2) path:first-child { animation-delay:100ms; }
+  .df-home #df-cta-contact .df-quote-layers.df-arrived g:nth-child(3) path:first-child { animation-delay:200ms; }
+  .df-home .df-tf-card.df-arrived,.df-home .df-arrived .df-sector-icon { animation:df-lift .6s var(--df-ease) backwards; }
+  .df-home .df-tf-card.df-arrived:nth-child(2), .df-home .df-arrived .df-sector-card:nth-child(2) .df-sector-icon { animation-delay:.065s; }
+  .df-home .df-arrived .df-sector-card:nth-child(3) .df-sector-icon { animation-delay:.13s; }
+  .df-home .df-arrived .df-sector-card:nth-child(4) .df-sector-icon { animation-delay:.195s; }
+  .df-home .df-arrived .df-sector-card:nth-child(5) .df-sector-icon { animation-delay:.26s; }
+  .df-home .df-arrived .df-sector-card:nth-child(6) .df-sector-icon { animation-delay:.325s; }
+  .df-home .df-arrived .df-sector-card:nth-child(7) .df-sector-icon { animation-delay:.39s; }
+  .df-home [data-active-part=control] .df-machine-panel-screen path:nth-of-type(2) { stroke-dasharray:95; animation:df-trace .95s ease-out .18s backwards; }
+  .df-home [data-active-part=injection] .df-machine-injection-rod { animation: df-test-stroke 1.08s cubic-bezier(.52,.05,.25,1); }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .df-home #df-home-hero:hover .df-bay-light { opacity:.72; }
+  .df-home #df-cta-contact.df-tracking .df-quote-layers g:first-child { translate:calc(var(--df-dx) * 28px) calc(-12px + var(--df-dy) * 19px); }
+  .df-home #df-cta-contact.df-tracking .df-quote-layers g:nth-child(2) { translate:calc(var(--df-dx) * 14px) calc(var(--df-dy) * 14px); }
+  .df-home #df-cta-contact.df-tracking .df-quote-layers g:last-child { translate:calc(var(--df-dx) * 7px) calc(12px + var(--df-dy) * 9px); }
+  .df-home #df-sectors-section .df-sector-icon { transition:transform .45s var(--df-ease); }
+  .df-home #df-sectors-section .df-sector-name { transition: color .26s; }
+  .df-home #df-sectors-section .df-sector-card:hover .df-sector-name { color:#b53707; }
+  .df-home #df-sectors-section .df-sector-card:hover .df-sector-icon { transform:translateY(-3px) scale(1.09); }
+  .df-home #df-sectors-section .df-sector-card:hover + .df-sector-card .df-sector-icon,
+  .df-home #df-sectors-section .df-sector-card:has(+ .df-sector-card:hover) .df-sector-icon { transform:translateY(-2px); }
+}
+@media (min-width:960px) and (max-width:1100px) {
+  .df-home #df-home-hero { padding:158px 36px 217px !important; min-height:675px !important; }
+  .df-home #df-home-hero .df-hero-copy { width:46%; }
+  .df-home #df-home-hero .df-machine-stage { position:absolute; top:46%; right:4px; transform:translateY(-50%); margin:0; width:55vw; }
+  .df-home #df-hero-title-injected h1 { font-size:4.32vw; }
+  .df-home #df-home-hero .df-hero-summary { font-size:16px; }
+  .df-home #df-home-hero a.df-hero-cta { padding:12px 14px; gap:9px; font-size:13px; }
+  .df-home #df-home-hero .box_background::after { background:linear-gradient(90deg,#fffffff9,#ffffffe0 34%,#ffffff3d 80%); }
+  .df-home #df-sectors-section .df-sector-card { flex:1; }
+}
+@media (min-width:768px) and (max-width:959px) {
+  .df-home #df-home-hero { padding-top:130px !important; }
+  .df-home #df-home-hero .df-machine-stage { width:84%; margin:-10px auto 48px; }
+  .df-home #df-hero-title-injected h1 { font-size:clamp(42px,5.7vw,52px); }
+  .df-home .df-hero-summary { margin-block:16px 22px; }
+}
+@media (max-width:767px) {
+  .df-home #df-servicios-section .df-serv-header, .df-home #df-tecnologias-fab .df-tf-header { margin-bottom:26px; }
+  .df-home #df-tecnologias-fab { padding:52px 22px; }
+  .df-home #df-tecnologias-fab .df-tf-header p { font-size:15px; }
+  .df-home #df-sectors-section .df-sectors-grid { padding-inline:0; padding-bottom:11px; }
+  .df-home #df-sectors-section .df-sector-card { flex-basis:clamp(102px,28vw,128px); }
+  .df-home #df-home-hero .df-machine-detail:not([hidden]) { line-height:1.35; top:91%; }
+  .df-home #df-cta-contact .df-cta-chips a { font-size:12px; }
+  .df-home #df-nuestras-tech { padding-block:34px 60px; }
+}
+@media (max-width:365px) {
+  .df-home #df-home-hero { padding-inline:17px !important; }
+  .df-home #df-home-hero a.df-hero-cta svg { display:none; }
+  .df-home #df-hero-title-injected h1 { font-size:9.4vw; }
+  .df-home #df-cta-contact .df-cta-chips a { font-size:11px; }
+}
+@media (min-width:1101px) and (max-height:780px) {
+  .df-home #df-home-hero { padding-block:132px 193px !important; min-height:680px !important; }
+  .df-home #df-hero-title-injected h1 { font-size:clamp(43px,3.78vw,56px); }
+  .df-home .df-hero-kicker { margin-bottom:18px; }
+  .df-home .df-hero-summary { margin-block:17px 23px; }
+  .df-home #df-home-hero .df-machine-stage { top:46%; width:min(57vw,760px); }
 }

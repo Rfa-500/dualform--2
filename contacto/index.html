@@ -19,8 +19,8 @@
   <link rel="canonical" href="https://dualform.com.pa/contacto/">
   <link rel="icon" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
   <link rel="apple-touch-icon" href="/Resources-Img-Vid/Dualform_logo_background_removed.png">
-<link rel="stylesheet" href="../dualform-header.css?v=7">
-  <link rel="stylesheet" href="../dualform-overrides.css?v=10">
+<link rel="stylesheet" href="../dualform-header.css?v=8">
+  <link rel="preload" href="/Resources-Img-Vid/home/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../dualform-pages.css?v=11">
   <style>
     .df-contact-wrap {
@@ -90,13 +90,16 @@
   
 <script type="application/ld+json" id="dualform-structured-data">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dualform.com.pa/#organization","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"LocalBusiness","@id":"https://dualform.com.pa/#localbusiness","name":"Dualform","url":"https://dualform.com.pa/","email":"Dualformindustries@gmail.com","telephone":"+507 6039-8078","description":"Soluciones de manufactura avanzada, impresión 3D, diseño CAD, desarrollo de producto e inyección plástica para empresas.","address":{"@type":"PostalAddress","addressLocality":"Panama City","addressCountry":"PA"}},{"@type":"WebSite","@id":"https://dualform.com.pa/#website","name":"Dualform","url":"https://dualform.com.pa/","publisher":{"@id":"https://dualform.com.pa/#organization"}},{"@type":"BreadcrumbList","@id":"https://dualform.com.pa/contacto/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://dualform.com.pa/"},{"@type":"ListItem","position":2,"name":"Contacto","item":"https://dualform.com.pa/contacto/"}]},{"@type":"ContactPage","@id":"https://dualform.com.pa/contacto/#contactpage","url":"https://dualform.com.pa/contacto/","name":"Contacto | Dualform","isPartOf":{"@id":"https://dualform.com.pa/#website"},"about":{"@id":"https://dualform.com.pa/#organization"}}]}</script>
   <link rel="stylesheet" href="../dualform-refinement.css?v=1">
-  <link rel="stylesheet" href="../dualform-showcase.css?v=2">
+  <link rel="stylesheet" href="../dualform-showcase.css?v=3">
+  <link rel="stylesheet" href="../dualform-motion.css?v=1">
+  <script src="../dualform-motion.js?v=1" defer></script>
 </head>
 <body class="df-refined df-inside df-view-contacto">
-<script src="../dualform-header.js?v=8" defer></script>
-<script src="../dualform-page-common.js?v=11" defer></script>
+<script src="../dualform-header.js?v=9" defer></script>
+<script src="../dualform-page-common.js?v=12" defer></script>
 
-<section class="df-hero df-hero-brief">
+<a class="df-skip" href="#main">Saltar al contenido</a>
+<section id="main" class="df-hero df-hero-brief">
   <div class="df-container">
     <div class="df-hero-inner">
       <span class="df-eyebrow">Cotización sin costo</span>
@@ -108,7 +111,7 @@
 
 <section class="df-section">
   <div class="df-container">
-    <div class="df-contact-wrap">
+    <div class="df-contact-wrap" id="solicitud">
 
       <!-- FORM -->
       <div>
@@ -150,14 +153,14 @@
             <label for="servicio">Tipo de servicio requerido</label>
             <select id="servicio" name="servicio" required>
               <option value="" disabled selected>Selecciona un servicio...</option>
-              <option>Impresión 3D FDM</option>
-              <option>Diseño y modelado 3D</option>
-              <option>Prototipado rápido</option>
-              <option>Fabricación de piezas funcionales</option>
-              <option>Inyección de plástico — bajo volumen</option>
-              <option>Inyección de plástico — alto volumen</option>
-              <option>Selección de materiales</option>
-              <option>Asesoría técnica</option>
+              <option data-key="fdm">Impresión 3D FDM</option>
+              <option data-key="cad">Diseño y modelado 3D</option>
+              <option data-key="prototipado">Prototipado rápido</option>
+              <option data-key="piezas">Fabricación de piezas funcionales</option>
+              <option data-key="bajo">Inyección de plástico — bajo volumen</option>
+              <option data-key="alto">Inyección de plástico — alto volumen</option>
+              <option data-key="materiales">Selección de materiales</option>
+              <option data-key="asesoria">Asesoría técnica</option>
               <option>No estoy seguro / necesito orientación</option>
             </select>
           </div>
@@ -227,6 +230,6 @@
 
 <footer id="df-footer"></footer>
 
-<script src="../contacto/cotizacion.js?v=1" defer></script>
+<script src="../contacto/cotizacion.js?v=2" defer></script>
 </body>
 </html>
