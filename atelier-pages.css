@@ -1,0 +1,514 @@
+/* Dualform — Interior edition. The masthead and footer live in atelier-frame. */
+body.df-inside {
+  --ink:#111214;
+  --paper:#f6f6f3;
+  --tint:#ebebe6;
+  --mute:#565852;
+  --line:#d6d7d1;
+  --signal:#ff591d;
+  --accent:#af3406;
+  --stage:var(--ink);
+  --gutter:clamp(20px,5.6vw,100px);
+  --arrival:cubic-bezier(.21,.82,.26,1);
+  color:var(--ink);
+  background:var(--paper);
+}
+body.df-inside ::selection{background:#ffbe9d;color:#191816}
+body.df-inside .df-container{max-width:1620px}
+body.df-inside .df-skip{background:white;color:#111214}
+body.df-inside :is(section,.df-contact-wrap,.df-card,.df-service-card,.df-app-card,.df-industry-item)[id]{scroll-margin-top:calc(var(--af-height,90px) + 24px)}
+body.df-inside .df-hero.df-hero {
+  color:#fff;
+  background:linear-gradient(105deg,#0e0f11 7%,#161719 50%,#1c1e21 95%);
+  padding:clamp(38px,3.35vw,68px) 0 clamp(99px,7.65vw,140px);
+  isolation:isolate;
+}
+body.df-inside.df-refined .df-hero::after{
+  inset:auto 0 0 0;
+  height:31%;
+  background:linear-gradient(to top,#0808098c,transparent);
+  opacity:.8;
+}
+body.df-inside .df-hero::before{
+  inset:-3%;filter:none;opacity:1;
+  background:radial-gradient(ellipse 48% 80% at 78% 49%,#55585e88,transparent 72%);
+}
+body.df-inside .df-hero .df-container{
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  gap:4%;
+}
+body.df-inside .df-hero .df-hero-inner{padding:clamp(22px,3vw,50px) 0 0}
+body.df-inside .df-hero .df-eyebrow,body.df-inside .df-section-header .df-eyebrow{
+  font-size:.765rem;
+  font-weight:700;
+  line-height:1.33;
+  letter-spacing:.15em;
+  gap:13px;
+  margin-bottom:24px;
+}
+body.df-inside .df-section-header .df-eyebrow{color:#555753;margin-bottom:17px}
+body.df-inside .df-hero .df-eyebrow{color:#e2e3e4}
+body.df-inside .df-hero .df-eyebrow::after{content:none}
+body.df-inside .df-hero .df-eyebrow::before,body.df-inside .df-section-header .df-eyebrow::before{
+  content:"";width:26px;height:2px;background:var(--signal);flex:none;
+}
+body.df-inside .df-hero .df-hero-inner h1{
+  font-weight:750;
+  line-height:1.015;
+  letter-spacing:-.068em;
+  font-size:clamp(3rem,5.35vw,5.85rem);
+  text-wrap:balance;
+  color:#fafaf9;
+  margin-bottom:24px;
+}
+body.df-inside .df-hero h1 span{font-weight:530;line-height:1.045;color:#ff733d}
+body.df-inside:is(.df-view-materiales,.df-view-inyeccion-de-plastico,.df-view-industria,.df-view-software,.df-view-servicios) .df-hero .df-hero-inner h1{font-size:clamp(2.65rem,4.4vw,5rem)}
+body.df-inside .df-hero p{
+  color:#cccfd1;
+  font-size:clamp(1rem,1.22vw,1.265rem);
+  font-weight:485;
+  letter-spacing:-.014em;
+  line-height:1.57;
+  max-width:48ch;
+  text-wrap:pretty;
+}
+body.df-inside .df-hero .df-hero-buttons{margin-top:clamp(25px,2.35vw,42px);gap:12px}
+body.df-inside .df-hero.df-hero-brief{
+  padding:clamp(52px,5.4vw,84px) 0 clamp(54px,5.6vw,90px);
+}
+body.df-inside .df-hero-brief .df-container{grid-template-columns:minmax(0,2.7fr) 1fr}
+body.df-inside .df-hero-brief .df-hero-inner{padding:0}
+body.df-inside .df-hero-brief .df-hero-inner h1{font-size:clamp(3rem,5.1vw,5.2rem)}
+body.df-inside .df-hero-brief p{max-width:58ch}
+body.df-inside .df-hero-brief::before{
+  inset:-65% -10% auto auto;
+  height:245%;
+  aspect-ratio:1;
+  width:auto;
+  background:repeating-radial-gradient(ellipse closest-side at center,transparent 0 16px,#ff784136 17px,#ff784109 19px),
+             conic-gradient(from 225deg,transparent 6%,#ff591d29 29%,#ff591d0a 55%,transparent 72%);
+  mask-image:radial-gradient(ellipse closest-side at center,transparent 25%,#000 26% 66%,transparent 79%);
+  -webkit-mask-image:radial-gradient(ellipse closest-side at center,transparent 25%,#000 26% 66%,transparent 79%);
+  opacity:.95;
+}
+body.df-inside.df-refined .df-hero-brief::after{
+  height:100%;
+  background:linear-gradient(90deg,#111214 11%,#111214ce 43%,transparent 78%);
+}
+/* The calibrated circle stays behind the live model and its two projected labels. */
+.at-slot{width:100%;min-width:0;aspect-ratio:4/3;position:relative}
+body.df-inside .df-assembly{width:100%;margin:0}
+body.df-inside .df-assembly::before{
+  inset:auto 13% 1%;
+  height:11%;
+  z-index:-1;
+  background:radial-gradient(ellipse,#020203b3,transparent 68%);
+  filter:blur(5px);
+}
+body.df-inside .df-assembly::after{
+  inset:-3%;
+  z-index:-3;
+  background:radial-gradient(ellipse closest-side at center,#c9d2dc28,transparent 94%);
+}
+.at-slot::before,.at-slot::after,.at-inspect .df-assembly::after{
+  content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;
+  width:74%;aspect-ratio:1;height:auto;border-radius:50%;
+  pointer-events:none;
+}
+.at-slot::before{
+  background:repeating-conic-gradient(from 0deg,#e8e8e857 0 .34deg,transparent .34deg 5deg);
+  mask-image:radial-gradient(closest-side,transparent 97%,#000 97.2%);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 97%,#000 97.2%);
+}
+.at-slot::after{
+  width:71%;border:1px solid #e8ebf01a;z-index:-1;
+}
+body.df-inside .df-explode{
+  color:#fff;min-height:46px;
+  font-size:.9rem;
+  box-shadow:none;
+  border:1px solid #fff3;
+  border-radius:7px;
+  background:#ffffff08;
+  top:calc(100% + 12px);
+  font-weight:630;
+}
+body.df-inside .df-explode:after{height:2px;background:var(--signal)}
+body.df-inside .df-explode svg,body.df-inside .df-explode[data-state=open] svg{
+  background:transparent;color:#ff723a;
+}
+body.df-inside .df-explode:is(:hover,:focus-visible){background:#ffffff16;border-color:#fff8;box-shadow:none}
+body.df-inside .df-part span{
+  width:26px;height:26px;border:1px solid #ffad87;
+  background:var(--signal);box-shadow:0 0 0 5px #ff591d24,0 3px 8px #0003;
+}
+body.df-inside .df-part span::after,body.df-inside .df-part span::before{background:#191a1b}
+body.df-inside .df-part[aria-expanded=true] span{background:#fff;border-color:#fff}
+body.df-inside .df-part-note{
+  color:#36383a;background:#fcfcfa;
+  text-align:left;box-shadow:0 6px 36px #10101338;
+  border:0;border-radius:9px;
+  font-size:.885rem;line-height:1.5;
+}
+body.df-inside .df-part-note strong{color:var(--ink);font-weight:790}
+body.df-inside :is(.df-hero,.at-dialog) :is(a,button):focus-visible{outline:2px solid #ffb18d;outline-offset:4px}
+body.df-inside .at-tool{
+  display:grid;place-items:center;cursor:pointer;
+  width:44px;height:44px;padding:0;
+  border-radius:50%;border:1px solid #ffffff52;
+  color:white;background:#1b1c1fcc;
+  transition:background-color .24s,border-color .24s,scale .4s var(--arrival);
+}
+.at-tool svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.at-slot > .at-tool,.at-dialog > .at-tool,.df-card-image>.at-tool{position:absolute;top:0;right:0;z-index:4}
+body.df-inside .at-tool:is(:hover,:focus-visible){background:#fff;border-color:#fff;color:var(--ink)}
+body.df-inside .at-tool:active{scale:.94}
+:root:has(.at-dialog[open]){overflow:hidden}
+.at-dialog{
+  margin:auto;inset:0;overflow:auto;
+  background:#1b1c1f;color:#fff;
+  max-width:none;max-height:94vh;max-height:94dvh;
+  border:none;border-radius:14px;
+  overscroll-behavior:contain;
+}
+.at-dialog::backdrop{background:#070709db;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.at-dialog>.at-tool{top:16px;right:16px}
+.at-inspect{
+  background:radial-gradient(ellipse closest-side at 50% 45%,#41454a,#18191b 120%);
+  width:min(96vw,1024px,109vh);
+  width:min(96vw,1024px,109dvh);
+  padding:34px 3% 86px;
+  overflow:visible;
+}
+body.df-inside .at-inspect .df-assembly::after{inset:auto;content:none}
+.at-gallery{width:min(96vw,1080px);background:var(--ink);box-shadow:0 36px 75px #0006}
+.at-gallery figure>img{width:100%;height:auto;max-height:73vh;object-fit:contain;display:block;touch-action:pan-y pinch-zoom}
+.at-caption{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:20px 28px}
+.at-caption figcaption{font-size:clamp(1rem,1.65vw,1.5rem);font-weight:650;letter-spacing:-.035em;line-height:1.25}
+.at-controls{display:flex;gap:8px}
+.at-controls .at-tool{flex-shrink:0}
+/* Consistent buttons regardless of original component or card. */
+body.df-inside .df-btn{border-radius:7px;min-height:52px;gap:12px;padding:13px 21px;letter-spacing:-.018em;font-size:.94rem;line-height:1.35}
+body.df-inside .df-btn.df-btn-primary,
+body.df-inside .df-btn.df-btn-primary:is(:hover,:focus-visible,.df-tracking){
+  background:var(--signal);color:var(--ink);
+  border:1px solid transparent;
+  box-shadow:none;transition:color .3s,background-color .3s,transform .28s var(--arrival);
+}
+body.df-inside .df-btn.df-btn-primary:is(:hover,:focus-visible,.df-tracking){background:#ff7946}
+body.df-inside .df-btn.df-btn-primary.df-tracking{background-image:radial-gradient(ellipse 140px 80px at var(--df-px) var(--df-py),#ffc29e59,transparent)}
+body.df-inside .df-hero .df-btn-ghost{
+  color:white;background:#ffffff05;backdrop-filter:none;
+  border:1px solid #ffffff4f;box-shadow:none;
+}
+body.df-inside .df-hero .df-btn-ghost:is(:hover,:focus-visible){background:#fff1;border-color:#ffffffa3}
+body.df-inside .df-btn:before{content:none}
+body.df-inside a.df-btn:not(:has(svg))::after{content:none}
+body.df-inside :is(.df-service-card,.df-industry-item,.df-app-card) .df-btn{
+  background:transparent;
+  color:var(--ink);border-radius:0;border:0;
+  padding:10px 0 8px;min-height:43px;
+  justify-content:flex-start;
+  position:relative;
+  font-size:.945rem;box-shadow:none;
+  transition:color .2s;
+}
+body.df-inside :is(.df-service-card,.df-industry-item,.df-app-card) .df-btn:is(:hover,:focus-visible,.df-tracking){background:none;transform:none;color:#ae3404}
+body.df-inside :is(.df-service-card,.df-industry-item,.df-app-card) .df-btn::before{
+  content:"";left:0;right:0;bottom:4px;
+  top:auto;width:100%;height:1.5px;
+  transform:none;
+  background:linear-gradient(90deg,var(--ink) 50%,var(--signal) 50%) no-repeat right / 200% 100%;
+  transition:background-position .52s var(--arrival);
+}
+body.df-inside :is(.df-service-card,.df-industry-item,.df-app-card) .df-btn:is(:hover,:focus-visible)::before{background-position:left;transform:none}
+
+/* Content rhythm: photographs keep their original framing. Collections use a
+   feature spread, two-image rows or a three-column sequence depending on size. */
+body.df-inside .df-container{padding-inline:0;width:var(--af-span,88%);max-width:1510px}
+body.df-inside :is(.df-section,.df-chip-section){padding:clamp(68px,7vw,128px) 0}
+body.df-inside .df-section--dark{background:#1c1e21;border-top:1px solid #ffffff18}
+body.df-inside .df-section--dark :is(.df-mat-list li,p){color:#d8d9d8}
+body.df-inside .df-section-header{gap:0 5%;grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr);margin-bottom:clamp(32px,3.6vw,56px)}
+body.df-inside .df-section-header h2,body.df-inside .df-contact-wrap h2{
+  color:var(--ink);font-size:clamp(2rem,3.82vw,4.2rem);
+  letter-spacing:-.06em;line-height:1.06;font-weight:750
+}
+body.df-inside .df-section-header h2 span{color:inherit;font-weight:520}
+body.df-inside .df-section-header p,body.df-inside .df-two-col-content p,body.df-inside .df-mat-desc{
+  color:var(--mute);font-weight:500;line-height:1.62;font-size:clamp(1rem,1.1vw,1.2rem);letter-spacing:-.012em
+}
+body.df-inside .df-section--dark .df-two-col-content p{color:#d4d5d7}
+body.df-inside :is(.df-services-grid,.df-app-grid,.df-cards-grid,.df-industry-grid){gap:clamp(38px,4.3vw,74px) clamp(22px,2.4vw,42px)}
+body.df-inside :is(.df-card,.df-service-card,.df-app-card,.df-industry-item),
+body.df-inside :is(.df-card,.df-service-card,.df-app-card,.df-industry-item):is(:hover,:focus-within){
+  border:0;border-radius:0;box-shadow:none;background:none;
+  overflow:visible;transform:none
+}
+body.df-inside :is(.df-card-body,.df-app-card-body,.df-service-card-body,.df-industry-item-body){
+  padding:clamp(20px,1.93vw,34px) 0 0
+}
+body.df-inside .df-card-image,body.df-inside .df-two-col .df-card-image{
+  position:relative;border-radius:12px;background:#e4e4df
+}
+body.df-inside .df-card-image>.at-tool{top:auto;bottom:14px;right:14px;width:42px;height:42px;background:#101113a8;backdrop-filter:blur(5px);border:1px solid #ffffff66}
+body.df-inside .df-card-image>.at-tool:is(:hover,:focus-visible){background:white;color:#111214;outline-color:var(--signal)}
+body.df-inside .df-card-image>.at-tool svg{width:18px;height:18px}
+body.df-inside :is(.df-card-tag,.df-mat-tag){
+  line-height:1.45;text-transform:uppercase;font-size:.75rem;
+  letter-spacing:.115em;color:var(--accent);font-weight:750;margin-bottom:10px
+}
+body.df-inside :is(.df-card-body,.df-app-card-body,.df-service-card-body,.df-industry-item-body) h3{
+  font-size:clamp(1.4rem,1.85vw,2.1rem);line-height:1.17;letter-spacing:-.047em;
+  font-weight:730;text-wrap:balance;margin-bottom:12px
+}
+body.df-inside :is(.df-card-body,.df-app-card-body,.df-service-card-body,.df-industry-item-body) p{
+  font-size:1rem;color:var(--mute);line-height:1.6;max-width:58ch;letter-spacing:-.013em;
+  margin-bottom:13px;text-wrap:pretty;font-weight:500
+}
+body.df-inside .df-card-body p{margin:0}
+body.df-inside .df-two-col-content h3{font-size:.79rem}
+body.df-inside .df-two-col-content h2{
+  font-size:clamp(1.8rem,2.95vw,3rem);font-weight:710;line-height:1.08;letter-spacing:-.05em
+}
+body.df-inside .df-mat-list li{font-size:.97rem;color:#41433e}
+body.df-inside .df-mat-list li::before{width:6px;height:6px;border-radius:0;background:var(--signal);top:-2px}
+body.df-inside .df-section--dark .df-mat-list li{color:#d4d5d7}
+body.df-inside .df-chip-section{background:white}
+body.df-inside .df-chip-bar{margin-bottom:clamp(24px,2.7vw,52px);gap:8px}
+body.df-inside .df-chip{
+  background:transparent;padding:12px 18px;
+  font-size:.95rem;border-radius:7px;font-weight:660;border-color:#c9c9c5;color:#30312f
+}
+body.df-inside .df-chip:is(:hover,:focus-visible){box-shadow:none;color:#21221f;background:#edece9;border-color:#babbb7}
+body.df-inside .df-chip.active{background:var(--ink);color:white;box-shadow:none;border-color:var(--ink)}
+body.df-inside .df-mat-panel{padding:0;gap:6%;border:0;box-shadow:none;border-radius:0;background:none;min-width:0}
+body.df-inside .df-mat-media{border-radius:12px;min-height:clamp(310px,29vw,540px)}
+body.df-inside .df-mat-title{font-size:clamp(1.72rem,2.55vw,2.95rem);letter-spacing:-.05em;line-height:1.14}
+body.df-inside .df-mat-panel h4{font-size:.78rem;margin-bottom:10px}
+body.df-inside .df-mat-desc{margin-bottom:14px}
+body.df-inside .df-mat-panel .df-mat-list{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 24px}
+body.df-inside .df-mat-panel .df-mat-list li{font-size:.935rem;gap:8px}
+body.df-inside.df-view-materiales .df-chip-section .df-mat-media{order:-1}
+
+/* Full-width close with a contrasting action. */
+body.df-inside :is(.df-cta-banner,.df-legal-close){
+  background:var(--signal);color:var(--ink);border-radius:0;box-shadow:none
+}
+body.df-inside .df-cta-banner,body.df-inside .df-chip-section+.df-cta-banner{
+  width:100%;margin:0;
+  padding:clamp(50px,5.75vw,100px) 0;
+}
+body.df-inside .df-cta-banner .df-container{
+  column-gap:12%;
+  grid-template-columns:minmax(0,1fr) auto;
+}
+body.df-inside .df-cta-banner::before,body.df-inside .df-legal-close::before{
+  inset:-25% -8% -25% auto;width:min(58%,800px);height:auto;
+  background:repeating-linear-gradient(118deg,transparent 0 14px,#1c130e 15px,transparent 16px);
+  mask-image:linear-gradient(90deg,transparent,#000);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000);opacity:.25
+}
+body.df-inside .df-cta-banner h2{color:var(--ink);font-size:clamp(2rem,3.4vw,3.55rem);letter-spacing:-.06em;line-height:1.09;font-weight:770}
+body.df-inside :is(.df-cta-banner,.df-legal-close) p{color:#281812;max-width:60ch;font-weight:550;font-size:clamp(1rem,1.2vw,1.22rem)}
+body.df-inside :is(.df-cta-banner,.df-legal-close) .df-btn.df-btn-primary{
+  background:var(--ink);color:white;box-shadow:none;justify-content:center;
+  min-height:54px;padding:13px 26px;font-size:1rem
+}
+body.df-inside :is(.df-cta-banner,.df-legal-close) .df-btn.df-btn-primary:is(:hover,:focus-visible){background:#2c2d30;color:white}
+body.df-inside :is(.df-cta-banner,.df-legal-close) .df-btn:focus-visible{outline-color:var(--ink)}
+
+/* Contact and long-form reading */
+body.df-inside.df-view-contacto .df-section{padding-block:clamp(54px,5vw,94px)}
+body.df-inside .df-contact-wrap h2{font-size:clamp(1.9rem,3vw,3.2rem)}
+body.df-inside .df-contact-wrap h2+p{color:var(--mute)!important;font-size:1rem!important}
+body.df-inside .df-info-box{border-radius:12px;background:#e9eae5;padding:clamp(25px,3vw,48px)}
+body.df-inside .df-info-box h3{font-size:1.5rem;letter-spacing:-.045em}
+body.df-inside .df-contact-detail{border-color:#11121426;color:#484942;line-height:1.6}
+body.df-inside .df-contact-detail .icon{background:var(--paper);border-radius:50%;margin-right:4px}
+body.df-inside .df-contact-detail .icon svg,body.df-inside .df-send-item svg{stroke:var(--accent)}
+body.df-inside .df-can-send-grid{gap:10px 18px}
+body.df-inside .df-send-item{background:none;padding:4px 0;border:0;font-weight:590;font-size:.935rem}
+body.df-inside .df-field label{font-size:.925rem;font-weight:650;color:#242621}
+body.df-inside .df-field:focus-within label{color:var(--accent)}
+body.df-inside .df-field :is(input,select,textarea){
+  background:white;border:1px solid #c7c9c5;color:var(--ink);
+  padding:12px 14px;border-radius:7px;font-size:1rem
+}
+body.df-inside .df-field :is(input,textarea)::placeholder{color:#71736e}
+body.df-inside .df-field select{
+  appearance:none;padding-right:42px;text-overflow:ellipsis;
+  background-image:linear-gradient(45deg,transparent 48%,#151619 51% 64%,transparent 67%),linear-gradient(-45deg,transparent 48%,#151619 51% 64%,transparent 67%);
+  background-size:8px 8px;background-repeat:no-repeat;
+  background-position:right 23px top 53%,right 16px top 53%
+}
+body.df-inside .df-field :is(input,select,textarea):focus{
+  border-color:#bc430d;box-shadow:0 0 0 3px #ff591d25;outline:none
+}
+body.df-inside .df-field textarea{min-height:130px}
+body.df-inside .df-form button[aria-busy]{cursor:progress}
+body.df-inside .df-legal-section{background:var(--paper);padding-block:clamp(52px,6vw,100px)}
+body.df-inside .df-legal-card{width:100%;max-width:850px;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+body.df-inside .df-legal-content{padding:0}
+body.df-inside .df-legal-content .df-legal-date{
+  padding:0;margin-bottom:20px;border-radius:0;border:0;
+  background:none;font-weight:720;font-size:.875rem;color:var(--accent)
+}
+body.df-inside .df-legal-intro{font-size:1.13rem;line-height:1.64;letter-spacing:-.017em}
+body.df-inside .df-legal-close{padding:clamp(22px,3vw,38px);border-radius:12px;margin-top:26px;width:100%;max-width:850px}
+body.df-inside .df-legal-close h2{color:var(--ink);letter-spacing:-.04em}
+body.df-inside .df-legal-item{border-color:#11121421;padding-block:32px}
+body.df-inside .df-legal-item h2{font-size:clamp(1.28rem,2vw,1.8rem);letter-spacing:-.04em;line-height:1.23;gap:10px}
+body.df-inside .df-legal-num{color:var(--accent);font-size:1rem}
+body.df-inside .df-legal-content a{text-decoration:underline;color:var(--accent);text-underline-offset:3px}
+.at-index{padding:16px 0;border-block:1px solid #11121426;align-self:start;margin-bottom:30px}
+.at-index summary{cursor:pointer;font-weight:750;letter-spacing:-.03em}
+.at-index summary::marker{color:var(--signal)}
+.at-toc{display:grid;margin-top:10px}
+.at-toc a{font-size:.95rem;font-weight:560;line-height:1.38;color:#50524c;padding:8px 0}
+.at-toc a:hover{color:var(--accent)}
+@media(min-width:901px){
+  body.df-inside .at-indexed .df-container{display:grid;grid-template-columns:minmax(190px,.42fr) minmax(0,1fr);column-gap:7%;max-width:1250px}
+  body.df-inside .at-indexed .df-legal-close{grid-column:2}
+  .at-index{position:sticky;top:calc(var(--af-height,85px) + 30px);max-height:calc(100dvh - var(--af-height,85px) - 68px);overflow:auto;overscroll-behavior:contain}
+}
+
+/* Wide collections, tablet breakpoints and compact controls */
+@media(min-width:761px){
+  body.df-inside .df-service-card:first-child{
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;
+    border-radius:12px;overflow:hidden;background:var(--tint)
+  }
+  body.df-inside .df-service-card:first-child .df-service-card-body{
+    padding:clamp(28px,3.6vw,56px);justify-content:center
+  }
+  body.df-inside .df-service-card:first-child .df-card-image{border-radius:0;min-height:310px}
+  body.df-inside .df-service-card:first-child h3{font-size:clamp(1.9rem,3vw,3.3rem)}
+  body.df-inside .df-service-card:first-child .df-btn{margin-top:6px!important}
+}
+@media(min-width:1030px){
+  body.df-inside .df-app-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:60px 4vw}
+  body.df-inside .df-app-card-body h3,body.df-inside .df-industry-item-body h3{font-size:clamp(1.65rem,2.2vw,2.6rem)}
+  body.df-inside .df-app-card-body p,body.df-inside .df-industry-item-body p{font-size:clamp(1rem,1.13vw,1.14rem)}
+  body.df-inside .df-card-image--app{aspect-ratio:2.04}
+}
+@media(min-width:761px) and (max-width:1029px){
+  body.df-inside .df-app-grid,body.df-inside .df-services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.df-inside.df-view-impresion-3d .df-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.df-inside.df-view-impresion-3d .df-card:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center}
+  body.df-inside.df-view-impresion-3d .df-card:first-child .df-card-body{padding:0}
+  body.df-inside.df-view-impresion-3d .df-card:first-child .df-card-image{aspect-ratio:1.48}
+}
+@media(max-width:1090px){
+  body.df-inside .df-hero .df-container{grid-template-columns:minmax(0,1.075fr) minmax(0,1fr);gap:3%}
+  body.df-inside .df-hero-brief .df-container{grid-template-columns:minmax(0,1fr)}
+  body.df-inside .df-hero .df-hero-inner{padding-top:8px}
+  body.df-inside .df-hero .df-eyebrow{margin-bottom:18px;font-size:.75rem;letter-spacing:.105em;gap:10px}
+  body.df-inside .df-hero .df-hero-inner h1{font-size:5.65vw;margin-bottom:20px}
+  body.df-inside:is(.df-view-materiales,.df-view-inyeccion-de-plastico,.df-view-industria,.df-view-software,.df-view-servicios) .df-hero .df-hero-inner h1{font-size:4.6vw}
+  body.df-inside .df-hero p{font-size:1rem;line-height:1.5}
+  body.df-inside .df-hero .df-hero-buttons{gap:9px}
+  body.df-inside .df-hero-buttons .df-btn{font-size:.875rem;min-height:48px;padding:12px 15px;gap:9px}
+  body.df-inside .df-explode{font-size:.86rem}
+  body.df-inside .df-two-col{gap:4vw}
+  body.df-inside .df-mat-panel{gap:4%}
+  body.df-inside .df-cta-banner .df-container{column-gap:6%}
+  body.df-inside .df-info-box{padding:24px}
+  body.df-inside .df-contact-wrap{column-gap:4%}
+}
+@media(min-width:761px) and (max-width:900px){
+  body.df-inside .df-hero-buttons .df-btn{font-size:.84rem;padding:10px 12px}
+  body.df-inside .df-hero-buttons .df-btn svg{display:none}
+  body.df-inside .df-hero.df-hero{padding-bottom:79px}
+  body.df-inside .df-hero-brief.df-hero{padding-block:44px}
+}
+@media(max-width:900px){
+  body.df-inside .df-mat-panel{gap:22px}
+  body.df-inside .df-mat-media{min-height:0;aspect-ratio:1.85}
+  body.df-inside .df-can-send-grid{grid-template-columns:1fr 1fr}
+  body.df-inside .df-contact-wrap{row-gap:38px}
+  body.df-inside .df-chip{font-size:.9rem;padding:11px 15px}
+}
+@media(max-width:760px){
+  body.df-inside .df-hero.df-hero{padding:37px 0 91px}
+  body.df-inside .df-hero.df-hero-brief{padding:44px 0 46px}
+  body.df-inside .df-hero .df-container{display:block}
+  body.df-inside .df-hero .df-hero-inner{padding:0;max-width:570px}
+  body.df-inside .df-hero::before{
+    background:radial-gradient(ellipse 85% 40% at center 73%,#62656c80,transparent 85%);
+    inset:-3%;width:auto;height:auto;opacity:1
+  }
+  body.df-inside .df-hero.df-hero-brief::before{inset:-45% -76% auto auto;width:auto;height:210%;opacity:.6}
+  body.df-inside .df-hero .df-hero-inner h1{font-size:clamp(2.36rem,10.9vw,3.72rem);letter-spacing:-.064em;margin-bottom:16px}
+  body.df-inside:is(.df-view-materiales,.df-view-inyeccion-de-plastico,.df-view-industria,.df-view-software,.df-view-servicios) .df-hero .df-hero-inner h1{font-size:clamp(1.89rem,8.6vw,3.3rem)}
+  body.df-inside .df-hero .df-hero-inner h1 span{line-height:1.08;font-size:1em}
+  body.df-inside .df-hero .df-hero-buttons{display:flex;align-items:stretch;flex-wrap:wrap;margin-top:23px}
+  body.df-inside .df-hero-buttons .df-btn{padding:11px 13px;gap:7px;font-size:.9rem}
+  .at-slot{width:min(100%,440px);margin:26px auto 0}
+  body.df-inside .df-explode{top:calc(100% + 10px);min-height:45px}
+  body.df-inside .df-part span{width:23px;height:23px}
+  body.df-inside .df-part-note{font-size:.83rem;padding:9px 13px}
+  body.df-inside .at-inspect{padding:54px 6px 77px}
+  body.df-inside .at-tool{width:41px;height:41px}
+  .at-dialog>.at-tool{top:11px;right:11px}
+  .at-caption{padding:14px 14px 17px;gap:9px}
+  .at-controls{gap:5px}
+  body.df-inside :is(.df-section,.df-chip-section){padding:58px 0}
+  body.df-inside .df-section-header{display:block;margin-bottom:30px}
+  body.df-inside .df-section-header .df-eyebrow{margin-bottom:13px;font-size:.75rem;letter-spacing:.11em}
+  body.df-inside .df-section-header h2{font-size:clamp(2rem,8vw,2.8rem)}
+  body.df-inside :is(.df-services-grid,.df-app-grid,.df-cards-grid,.df-industry-grid){grid-template-columns:1fr;gap:38px}
+  body.df-inside .df-service-card:first-child{display:flex}
+  body.df-inside .df-service-card:first-child .df-service-card-body{padding:20px 0 0}
+  body.df-inside .df-service-card:first-child .df-card-image{height:auto;aspect-ratio:1.85}
+  body.df-inside :is(.df-service-card,.df-industry-item,.df-app-card) .df-btn{width:auto}
+  body.df-inside :is(.df-service-card-body,.df-industry-item-body,.df-app-card-body) p{margin-bottom:10px}
+  body.df-inside .df-two-col{gap:22px}
+  body.df-inside .df-chip-bar{gap:7px}
+  body.df-inside .df-chip{flex:1 1 auto;font-size:.9rem;padding:10px 13px}
+  body.df-inside .df-mat-media{aspect-ratio:1.55}
+  body.df-inside .df-mat-panel-info{padding:0}
+  body.df-inside .df-mat-panel .df-mat-list{display:grid;grid-template-columns:1fr;gap:6px}
+  body.df-inside .df-cta-banner .df-container{display:block}
+  body.df-inside .df-cta-banner .df-btn.df-btn-primary{width:auto;min-height:51px;font-size:.95rem}
+  body.df-inside .df-cta-banner h2{margin-bottom:13px}
+  body.df-inside .df-cta-banner p{margin-bottom:25px}
+  body.df-inside .df-cta-banner::before{opacity:.12}
+  body.df-inside .df-legal-close{flex-direction:column;align-items:start}
+  body.df-inside .df-legal-close .df-btn.df-btn-primary{width:auto}
+}
+@media(max-width:490px){
+  body.df-inside .df-hero .df-hero-buttons{display:grid;grid-template-columns:1.09fr 1fr}
+  body.df-inside .df-hero-buttons .df-btn{font-size:clamp(.82rem,3.58vw,.93rem);padding:10px 6px}
+  body.df-inside .df-hero-buttons .df-btn svg{display:none}
+  body.df-inside .df-can-send-grid{grid-template-columns:1fr}
+  body.df-inside .df-info-box{padding:22px 18px}
+  body.df-inside .df-legal-intro{font-size:1rem}
+  body.df-inside .df-legal-item{padding-block:24px}
+  body.df-inside .df-contact-detail{gap:8px;align-items:flex-start}
+  body.df-inside .df-contact-detail .icon{width:27px;height:27px}
+}
+@media(max-height:525px) and (orientation:landscape){
+  .at-inspect{padding:4px 33px 62px;width:min(95vw,calc(115dvh - 35px))}
+  .at-dialog>.at-tool{top:6px;right:6px}
+  body.df-inside .at-inspect .df-explode{top:100%;min-height:40px}
+  .at-caption{padding:10px 18px}
+  .at-gallery figure>img{max-height:66dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+  .at-dialog[open]{animation:at-show .38s var(--arrival) both}
+  .at-dialog[open]::backdrop{animation:at-fade .28s ease both}
+  .at-slot::before{animation:at-turn 1.1s var(--arrival) both;transition:rotate 1.3s var(--arrival)}
+  .at-slot:hover::before{rotate:20deg}
+  body.df-inside .df-hero .df-eyebrow::before,body.df-inside .df-in-view .df-eyebrow::before{
+    transform-origin:left;animation:df-studio-rule .75s .12s var(--arrival) backwards
+  }
+  body.df-inside .df-in-view .df-card-image img{animation:at-focus .95s var(--arrival) backwards}
+  body.df-inside .df-card-image>.at-tool{transition:background-color .3s,scale .35s var(--arrival),translate .35s var(--arrival)}
+  body.df-inside .df-card-image:hover>.at-tool{translate:0 -3px}
+}
+@keyframes at-focus{from{opacity:.72;transform:scale(1.052)}}
+@keyframes at-turn{from{opacity:.1;transform:rotate(-28deg)}to{opacity:1;transform:rotate(0)}}
+@keyframes at-show{from{opacity:.24;transform:translateY(6px) scale(.98)}}
+@keyframes at-fade{from{opacity:.1}}
